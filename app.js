@@ -44,6 +44,12 @@
   // so both views always agree.
   const lastUpdateOf = p => (p.id === CLIENT.projectId ? state.updates[0].date : p.lastUpdate);
 
+  // True when the client view's newest update was sent from the team view.
+  const sentToClient = () => Boolean(state.updates[0].sentHere);
+
+  // The note on a project's row, which can change once an update is sent.
+  const situationOf = p => (p.sent && p.sentSituation) || p.situation;
+
   // ---------- Small helpers ----------
 
   const $ = id => document.getElementById(id);
@@ -94,6 +100,15 @@
     '<rect class="lantern-solid" x="7" y="18" width="10" height="2.5" rx="0.75"/>' +
     '</svg>';
 
+  // The same lantern beside each row's status, with a small flame inside the
+  // glass. styles.css shows one state per status: On track lit, Update due
+  // a flame only, Overdue a grey outline. The status word is always beside
+  // it, so screen readers skip it.
+  const ROW_LANTERN = LANTERN.replace('class="lantern"', 'class="lantern row-lantern-svg"')
+    .replace('<rect class="lantern-light"',
+      '<path class="lantern-flame" d="M12 9.6c1.5 1.7 2.4 3.1 2.4 4.5a2.4 2.4 0 0 1-4.8 0c0-1.4.9-2.8 2.4-4.5z"/>' +
+      '<rect class="lantern-light"');
+
   // Logos are decoration next to a name, so screen readers skip them.
   function mark(svg, className) {
     const span = h("span", { class: className, "aria-hidden": "true" });
@@ -120,8 +135,12 @@
     );
     $("client-title").textContent = C.headline;
 
-    const next = addWorkdays(lastUpdateOf(p), UPDATE_EVERY);
-    $("client-next").replaceChildren(...fill(C.nextUpdate, { date: h("strong", null, formatLong(next)) }));
+    // Once an update has been sent this session, say when the next one is.
+    // Before that, the next date would be in the past, so say when the last was.
+    const last = lastUpdateOf(p);
+    $("client-next").replaceChildren(...(sentToClient()
+      ? fill(C.nextUpdate, { date: h("strong", null, formatLong(addWorkdays(last, UPDATE_EVERY))) })
+      : fill(C.lastUpdate, { date: h("strong", null, formatLong(last)) })));
     $("client-launch").textContent = fillText(C.launch, {
       date: formatMonthDay(mondayOf(fromAnchor(CLIENT.launchOffset)))
     });
@@ -139,8 +158,25 @@
       );
     }));
 
+    renderNewUpdate();
     renderNeeds();
     renderUpdates();
+  }
+
+  // An update sent from the team view this session gets its own card, with
+  // the first look at the homepage. Only the newest one is shown here.
+  function renderNewUpdate() {
+    const C = COPY.client;
+    const card = $("new-update");
+    card.hidden = !sentToClient();
+    if (card.hidden) return;
+    const u = state.updates[0];
+    $("new-update-title").textContent = fillText(C.newUpdateTitle, { lead: LEAD });
+    $("new-update-date").replaceChildren(timeEl(u.date, formatShort(u.date, TODAY)));
+    $("new-update-text").textContent = u.body;
+    $("first-look-caption").textContent = C.firstLookCaption;
+    const picture = $("first-look-picture");
+    if (!picture.firstChild) picture.innerHTML = CLIENT.firstLook;
   }
 
   function renderNeeds() {
@@ -194,8 +230,11 @@
 
   function renderUpdates() {
     const C = COPY.client;
-    $("updates-title").textContent = C.updatesTitle;
-    $("updates").replaceChildren(...state.updates.map(u =>
+    // The newest update is in its own card when it was sent this session,
+    // so the list does not repeat it.
+    const inCard = sentToClient();
+    $("updates-title").textContent = inCard ? C.earlierUpdatesTitle : C.updatesTitle;
+    $("updates").replaceChildren(...state.updates.slice(inCard ? 1 : 0).map(u =>
       h("li", { class: "update" },
         h("p", { class: "update-meta" },
           timeEl(u.date, formatShort(u.date, TODAY)),
@@ -220,7 +259,8 @@
     });
   }
 
-  function renderTeam() {
+  // `litId`: the row that was just sent, whose lantern lights up.
+  function renderTeam(litId) {
     const T = COPY.team;
     const projects = sortedProjects();
     const statuses = projects.map(p => statusFor(daysSince(p)).key);
@@ -243,15 +283,24 @@
           h("span", { class: "row-name" },
             h("span", { class: "row-client" }, p.name),
             h("span", { class: "row-meta" }, p.size + ", " + p.contact)),
-          h("span", { class: "row-situation" }, p.situation),
+          h("span", { class: "row-situation" }, situationOf(p)),
           h("span", { class: "row-stage" },
             h("span", { class: "row-stage-label" }, T.stage),
             h("span", { class: "row-stage-name" }, p.stage)),
           h("span", { class: "row-status" },
+            rowLantern(p.id === litId),
             h("span", { class: "status status-" + status.key }, status.label)),
           h("span", { class: "row-action" }, T.write))
       );
     }));
+  }
+
+  // Lights once when its row was just sent, unless motion is reduced, in
+  // which case it simply shows lit.
+  function rowLantern(lighting) {
+    const lantern = mark(ROW_LANTERN, "row-lantern");
+    if (lighting && !reduceMotion()) lantern.classList.add("is-lighting");
+    return lantern;
   }
 
   const ordinal = n => {
@@ -270,7 +319,8 @@
   // the page so screen readers announce what is put inside it.
   // After Mark as sent the message carries the lantern. It lights once
   // (full motion) or shows already lit (reduced motion).
-  function showNotice(text, withUndo) {
+  // For the client with a client view, the message also links to it.
+  function showNotice(text, withUndo, seeClient) {
     const notice = h("div", { class: "notice" });
     if (withUndo) {
       const lantern = mark(LANTERN, "notice-lantern");
@@ -279,7 +329,9 @@
     }
     notice.append(h("p", { class: "notice-text" }, text));
     if (withUndo) {
-      notice.append(h("button", { type: "button", class: "button secondary", onclick: undoSend }, COPY.team.undo));
+      notice.append(h("div", { class: "notice-actions" },
+        seeClient ? h("a", { class: "button primary", href: "#client", id: "see-client" }, seeClient) : null,
+        h("button", { type: "button", class: "button secondary", onclick: undoSend }, COPY.team.undo)));
     }
     $("team-notice").replaceChildren(notice);
   }
@@ -364,8 +416,9 @@
     if (p.id === CLIENT.projectId) {
       const update = {
         date: TODAY,
-        title: fillText(COPY.client.newUpdateTitle, { lead: LEAD }),
-        body: text
+        title: fillText(COPY.client.sentUpdateTitle, { lead: LEAD }),
+        body: text,
+        sentHere: true
       };
       state.updates.unshift(update);
       before.clientUpdate = update;
@@ -373,15 +426,24 @@
     state.undo = before;
 
     renderClient();
-    renderTeam();
+    renderTeam(p.id);
 
     const position = sortedProjects().indexOf(p) + 1;
+    const hasClientView = p.id === CLIENT.projectId;
     showNotice(fillText(COPY.team.sentNotice, {
       contact: p.contact, name: p.name, position: ordinal(position)
-    }), true);
+    }), true, hasClientView ? fillText(COPY.team.seeClient, { contact: p.contact }) : null);
     showMove(offsets, p.id);
 
-    // Next job: the top row if it still needs an update, otherwise the h1.
+    // Alder & Pine: the next step is to see the update as the client does,
+    // so focus goes to that link, with the whole message in view.
+    if (hasClientView) {
+      $("see-client").focus({ preventScroll: true });
+      $("team-notice").scrollIntoView({ block: "nearest" });
+      return;
+    }
+
+    // Other clients. Next job: the top row if it still needs an update, otherwise the h1.
     const top = sortedProjects()[0];
     if (statusFor(daysSince(top)).key !== "ok") rowButton(top.id).focus();
     else $("team-title").focus();
@@ -442,7 +504,7 @@
 
     $("dialog-title").textContent = fillText(D.title, { name: p.name });
     $("dialog-last").textContent = fillText(D.lastUpdate, { date: formatShort(lastUpdateOf(p), TODAY) });
-    $("dialog-situation").textContent = p.situation;
+    $("dialog-situation").textContent = situationOf(p);
 
     // Already sent this session: show what went out, and start a follow-up.
     $("dialog-sent").hidden = !p.sent;
@@ -540,8 +602,9 @@
 
   // ---------- Views and routing ----------
 
-  const VIEWS = ["client", "team"];
-  const currentView = () => (window.location.hash === "#team" ? "team" : "client");
+  // The team view is the default. Only #client opens the client view.
+  const VIEWS = ["team", "client"];
+  const currentView = () => (window.location.hash === "#client" ? "client" : "team");
 
   function route(moveFocus) {
     const view = currentView();
@@ -552,7 +615,11 @@
     });
     document.title = COPY.titles[view] + " | " + PRODUCT_NAME;
     if (view !== "team" && dialog.open) dialog.close();
-    if (moveFocus) $(view + "-title").focus();
+    // A new view starts at the top of the page.
+    if (moveFocus) {
+      $(view + "-title").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }
 
   // ---------- Start ----------

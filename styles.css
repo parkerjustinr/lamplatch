@@ -1,6 +1,7 @@
 /*
   Look and feel. Calm daily software: flat cards, thin dividers, very little
-  color. Amber (--accent) means one thing only: someone is waiting.
+  color. Amber (--accent) means one thing only: someone is waiting. The
+  exceptions are the lantern's glass and flame, and the First look picture.
 */
 
 :root {
@@ -70,8 +71,9 @@ a { color: var(--main); }
   outline: 3px solid var(--main);
   outline-offset: 2px;
 }
-h1:focus, main:focus { outline: none; }
-h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-radius: 4px; }
+/* Headings and main take focus only so screen readers follow a view change.
+   They are not controls, so they show no ring. */
+h1:focus, h1:focus-visible, main:focus, main:focus-visible { outline: none; }
 
 .sr-only {
   position: absolute;
@@ -132,8 +134,7 @@ h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-r
 }
 .brand-mark { display: block; width: 22px; height: 22px; flex: none; }
 
-/* The lantern logo. Its amber glass is the one use of amber that does not
-   mean someone is waiting. */
+/* The lantern logo. Its amber glass is an exception to the amber rule. */
 .lantern { display: block; width: 100%; height: 100%; }
 .lantern-line { fill: none; stroke: var(--text); stroke-width: 1.5; }
 .lantern-solid { fill: var(--text); }
@@ -188,7 +189,8 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .intro { display: grid; gap: 6px; }
 .intro-line { color: var(--text-2); max-width: var(--measure); }
 
-.message-text { white-space: pre-line; max-width: var(--measure); }
+/* pre-wrap keeps a sent message exactly as it was typed. */
+.message-text { white-space: pre-wrap; max-width: var(--measure); }
 
 /* ---------- Buttons ---------- */
 .button {
@@ -200,6 +202,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
 }
 .button.primary { background: var(--main); color: #FFFFFF; }
 .button.primary:hover { background: var(--main-hover); }
@@ -276,6 +279,30 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .need-sent svg { flex: none; margin-top: 2px; }
 .need.is-sent .need-actions { margin-top: 2px; }
 
+/* An update sent this session: the message and a first look at the
+   homepage. Phones: the picture first. Wider: message left, picture right. */
+.new-update-date { color: var(--text); font-size: var(--size-1); font-weight: 600; }
+.new-update-body {
+  display: grid; gap: 16px;
+  padding: 16px var(--pad) var(--pad);
+  border-top: 1px solid var(--divider);
+}
+.first-look { margin: 0; display: grid; gap: 6px; }
+.first-look-frame {
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-small);
+  overflow: hidden;
+}
+.first-look-bar {
+  display: flex; gap: 5px;
+  padding: 6px 8px;
+  background: var(--page);
+  border-bottom: 1px solid var(--divider);
+}
+.first-look-bar span { width: 7px; height: 7px; border-radius: 50%; background: var(--control); }
+.first-look-picture svg { display: block; width: 100%; height: auto; }
+.first-look figcaption { color: var(--text-2); font-size: var(--size-1); }
+
 /* Updates */
 .updates { border-top: 1px solid var(--divider); }
 .update { display: grid; gap: 4px; padding: 18px var(--pad); }
@@ -307,6 +334,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 }
 
 .notice-text { flex: 1 1 16rem; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .notice-lantern { width: 24px; height: 24px; flex: none; }
 
 /* The lantern moment: after Mark as sent, the glass goes from unlit to lit
@@ -369,7 +397,26 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .row-stage-label::after { content: ": "; }
 .row-stage-name { color: var(--text); }
 
-.row-status { grid-area: status; justify-self: start; align-self: center; margin-top: 6px; }
+.row-status {
+  grid-area: status; justify-self: start; align-self: center; margin-top: 6px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* The lantern beside each status. The word is what counts; the lantern
+   echoes it. On track: lit glass. Update due: a small flame in empty glass.
+   Overdue: a grey outline only. Its amber glass and flame are the one use
+   of amber on a row that is not about waiting. */
+.row-lantern { display: block; flex: none; width: 26px; height: 26px; }
+.row-lantern .lantern-unlit { fill: none; }
+.row-lantern .lantern-flame { fill: var(--accent); opacity: 0; }
+.row-lantern .lantern-light { opacity: 0; }
+.is-due .row-lantern .lantern-flame { opacity: 1; }
+.is-ok .row-lantern .lantern-light { opacity: 1; }
+.is-overdue .row-lantern .lantern-line { stroke: var(--control); }
+.is-overdue .row-lantern .lantern-solid { fill: var(--control); }
+/* Lights once after Mark as sent, in 360ms. Reduced motion: no class, so
+   it changes at once. */
+.row-lantern.is-lighting .lantern-light { animation: lantern-light 360ms ease-out both; }
 .status {
   display: inline-block;
   padding: 1px 10px;
@@ -524,6 +571,18 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
   .dialog-actions { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 
+/* The narrowest phones: the status and its lantern start under the day
+   count, so they fit on one line next to "Write update". */
+@media (max-width: 389px) {
+  .row {
+    grid-template-areas:
+      "days name name"
+      "days situation situation"
+      "days stage stage"
+      "status status action";
+  }
+}
+
 /* =========================================================
    Wider screens
    ========================================================= */
@@ -559,14 +618,22 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
   }
   .stage.is-done::after { background: var(--main); }
 
+  .new-update-body {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 26rem);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .new-update-text { grid-column: 1; grid-row: 1; }
+  .first-look { grid-column: 2; grid-row: 1; }
+
   /* Team rows: status and action always in the same columns */
   .row {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 7rem 7rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 8rem 6.5rem;
     grid-template-areas:
       "days name status action"
       "days situation status action"
       "days stage status action";
-    column-gap: 16px;
+    column-gap: 12px;
     padding: 12px var(--pad);
   }
   .row-days { align-self: center; }
@@ -575,7 +642,8 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
 
 @media (min-width: 1024px) {
   .row {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 9rem 7.5rem 8.5rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 8.5rem 8rem 8.5rem;
+    column-gap: 16px;
     grid-template-areas:
       "days name stage status action"
       "days situation stage status action";
