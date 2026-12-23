@@ -44,6 +44,9 @@
   // so both views always agree.
   const lastUpdateOf = p => (p.id === CLIENT.projectId ? state.updates[0].date : p.lastUpdate);
 
+  // The note on a project's row, which can change once an update is sent.
+  const situationOf = p => (p.sent && p.sentSituation) || p.situation;
+
   // ---------- Small helpers ----------
 
   const $ = id => document.getElementById(id);
@@ -243,7 +246,7 @@
           h("span", { class: "row-name" },
             h("span", { class: "row-client" }, p.name),
             h("span", { class: "row-meta" }, p.size + ", " + p.contact)),
-          h("span", { class: "row-situation" }, p.situation),
+          h("span", { class: "row-situation" }, situationOf(p)),
           h("span", { class: "row-stage" },
             h("span", { class: "row-stage-label" }, T.stage),
             h("span", { class: "row-stage-name" }, p.stage)),
@@ -442,7 +445,7 @@
 
     $("dialog-title").textContent = fillText(D.title, { name: p.name });
     $("dialog-last").textContent = fillText(D.lastUpdate, { date: formatShort(lastUpdateOf(p), TODAY) });
-    $("dialog-situation").textContent = p.situation;
+    $("dialog-situation").textContent = situationOf(p);
 
     // Already sent this session: show what went out, and start a follow-up.
     $("dialog-sent").hidden = !p.sent;

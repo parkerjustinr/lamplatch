@@ -117,17 +117,6 @@ const CLIENT = {
   // Newest first.
   updates: [
     {
-      offset: -1,
-      title: "Homepage layout is done",
-      body: "The homepage layout is finished, using stand-in photos for now. We've started on the cabin page, and you'll see both together so you're not judging half a design."
-    },
-    {
-      offset: -4,
-      title: "No change since our last note",
-      noChange: true,
-      body: "Nothing new to show today. We're trying two versions of the homepage and neither is ready to share yet. You're still on schedule, and there's nothing you need to do."
-    },
-    {
       offset: -6,
       title: "Your property system is connected",
       body: "All 14 cabins are pulling live rates and open dates into the test site. We checked three dates against your calendar and they all matched. Design starts tomorrow."
@@ -151,6 +140,8 @@ const CLIENT = {
 };
 
 // Every project in the team view. `days` is workdays since the last update.
+// `situation` is the note on its row. `sentSituation`, where there is one,
+// replaces it once an update has been sent, and Undo brings the old one back.
 // `template` is the draft update, which the team can edit before sending.
 // {last} and {next} in a draft become long dates: the last update, and
 // 3 workdays after today.
@@ -161,7 +152,7 @@ const PROJECTS = [
     size: "9 lodges",
     contact: "Walt",
     stage: "Property system",
-    days: 6,
+    days: 5,
     situation: "Waiting on their property system's support team. Nothing has moved.",
     template: `Hi Walt,
 
@@ -177,8 +168,9 @@ Maeve`
     size: "31 homes",
     contact: "Bettina",
     stage: "Review",
-    days: 5,
+    days: 4,
     situation: "7 of their 11 review changes are done. Nobody has told them.",
+    sentSituation: "7 of their 11 review changes are done. Bettina knows.",
     template: `Hi Bettina,
 
 Thanks for your notes, they were easy to work from. 7 of the 11 changes are done, including the new pool photos and the pet fee showing on every home.
@@ -195,6 +187,7 @@ Maeve`
     stage: "Content",
     days: 4,
     situation: "Photos are in for 16 of 22 condos. We haven't said we got them.",
+    sentSituation: "Photos are in for 16 of 22 condos. Desmond knows which 6 are missing.",
     template: `Hi Desmond,
 
 Your photos came through, thank you. That's 16 of 22 condos ready to go.
@@ -209,8 +202,8 @@ Maeve`
     size: "12 cottages",
     contact: "Imogen",
     stage: "Design",
-    days: 3,
-    situation: "Homepage design is ready to show.",
+    days: 1,
+    situation: "Homepage design is with them. Waiting on their notes.",
     template: `Hi Imogen,
 
 Your homepage design is ready to look at. We opened with the harbor view from Cottage 3, because it shows guests where they'll be waking up.
@@ -242,7 +235,8 @@ Maeve`
     contact: "Nell",
     stage: "Design",
     // No `days`: read from the newest entry in CLIENT.updates.
-    situation: "Cabin page design is in progress.",
+    situation: "Homepage design is ready. Nobody has told Nell.",
+    sentSituation: "Homepage design is with Nell. Waiting on her notes.",
     template: `Hi Nell,
 
 The cabin page has a layout we like. Photos come first, then the price and open dates, so guests don't have to hunt for either.
