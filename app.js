@@ -540,8 +540,9 @@
 
   // ---------- Views and routing ----------
 
-  const VIEWS = ["client", "team"];
-  const currentView = () => (window.location.hash === "#team" ? "team" : "client");
+  // The team view is the default. Only #client opens the client view.
+  const VIEWS = ["team", "client"];
+  const currentView = () => (window.location.hash === "#client" ? "client" : "team");
 
   function route(moveFocus) {
     const view = currentView();
