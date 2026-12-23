@@ -103,7 +103,7 @@
     const next = addWorkdays(lastUpdateOf(p), UPDATE_EVERY);
     $("client-next").replaceChildren(...fill(C.nextUpdate, { date: h("strong", null, formatLong(next)) }));
     $("client-launch").textContent = fillText(C.launch, {
-      date: formatLong(mondayOf(fromAnchor(CLIENT.launchOffset)))
+      date: formatMonthDay(mondayOf(fromAnchor(CLIENT.launchOffset)))
     });
     $("client-lead").textContent = fillText(C.lead, { lead: LEAD });
 
@@ -152,10 +152,10 @@
       return h("li", { class: "need" },
         h("h3", null, need.title),
         h("p", { class: "need-due" }, ...fill(C.due, { date: timeEl(due, formatShort(due, TODAY)) })),
-        h("p", { class: "need-why" }, h("span", { class: "need-why-label" }, C.why), need.why),
+        h("p", { class: "need-why" }, need.why),
         h("div", { class: "need-actions" },
           h("button", {
-            type: "button", class: "button primary",
+            type: "button", class: "button secondary",
             "data-need": need.id, "data-action": "send",
             "aria-label": C.markSent + ": " + need.title,
             onclick: () => setNeed(need.id, true)
@@ -179,9 +179,7 @@
       h("li", { class: "update" },
         h("p", { class: "update-meta" },
           timeEl(u.date, formatShort(u.date, TODAY)),
-          h("span", null, fillText(C.from, { lead: LEAD })),
-          u.noChange ? h("span", { class: "tag" }, C.noChange) : null,
-          u.isNew ? h("span", { class: "tag" }, C.newTag) : null),
+          u.noChange ? h("span", { class: "update-flag" }, C.noChange) : null),
         h("h3", null, u.title),
         h("p", { class: "message-text" }, u.body)
       )
@@ -339,8 +337,7 @@
       const update = {
         date: TODAY,
         title: fillText(COPY.client.newUpdateTitle, { lead: LEAD }),
-        body: text,
-        isNew: true
+        body: text
       };
       state.updates.unshift(update);
       before.clientUpdate = update;

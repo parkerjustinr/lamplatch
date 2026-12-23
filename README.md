@@ -1,8 +1,9 @@
 # Lamplatch
 
 A launch tracker for a fictional studio that builds vacation rental websites.
-Clients lose confidence when they don't hear back. Lamplatch keeps them
-updated before they ask, even when nothing has changed.
+The client view shows one client their stage, their next update date and what
+the studio needs from them. The team view lists every client by how long they
+have waited for an update.
 
 Concept by Justin Parker. All names and data are fictional.
 
