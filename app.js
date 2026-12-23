@@ -149,8 +149,25 @@
       );
     }));
 
+    renderNewUpdate();
     renderNeeds();
     renderUpdates();
+  }
+
+  // An update sent from the team view this session gets its own card, with
+  // the first look at the homepage. Only the newest one is shown here.
+  function renderNewUpdate() {
+    const C = COPY.client;
+    const card = $("new-update");
+    card.hidden = !sentToClient();
+    if (card.hidden) return;
+    const u = state.updates[0];
+    $("new-update-title").textContent = fillText(C.newUpdateTitle, { lead: LEAD });
+    $("new-update-date").replaceChildren(timeEl(u.date, formatShort(u.date, TODAY)));
+    $("new-update-text").textContent = u.body;
+    $("first-look-caption").textContent = C.firstLookCaption;
+    const picture = $("first-look-picture");
+    if (!picture.firstChild) picture.innerHTML = CLIENT.firstLook;
   }
 
   function renderNeeds() {
@@ -204,8 +221,11 @@
 
   function renderUpdates() {
     const C = COPY.client;
-    $("updates-title").textContent = C.updatesTitle;
-    $("updates").replaceChildren(...state.updates.map(u =>
+    // The newest update is in its own card when it was sent this session,
+    // so the list does not repeat it.
+    const inCard = sentToClient();
+    $("updates-title").textContent = inCard ? C.earlierUpdatesTitle : C.updatesTitle;
+    $("updates").replaceChildren(...state.updates.slice(inCard ? 1 : 0).map(u =>
       h("li", { class: "update" },
         h("p", { class: "update-meta" },
           timeEl(u.date, formatShort(u.date, TODAY)),
@@ -280,7 +300,8 @@
   // the page so screen readers announce what is put inside it.
   // After Mark as sent the message carries the lantern. It lights once
   // (full motion) or shows already lit (reduced motion).
-  function showNotice(text, withUndo) {
+  // For the client with a client view, the message also links to it.
+  function showNotice(text, withUndo, seeClient) {
     const notice = h("div", { class: "notice" });
     if (withUndo) {
       const lantern = mark(LANTERN, "notice-lantern");
@@ -289,7 +310,9 @@
     }
     notice.append(h("p", { class: "notice-text" }, text));
     if (withUndo) {
-      notice.append(h("button", { type: "button", class: "button secondary", onclick: undoSend }, COPY.team.undo));
+      notice.append(h("div", { class: "notice-actions" },
+        seeClient ? h("a", { class: "button primary", href: "#client", id: "see-client" }, seeClient) : null,
+        h("button", { type: "button", class: "button secondary", onclick: undoSend }, COPY.team.undo)));
     }
     $("team-notice").replaceChildren(notice);
   }
@@ -374,7 +397,7 @@
     if (p.id === CLIENT.projectId) {
       const update = {
         date: TODAY,
-        title: fillText(COPY.client.newUpdateTitle, { lead: LEAD }),
+        title: fillText(COPY.client.sentUpdateTitle, { lead: LEAD }),
         body: text,
         sentHere: true
       };
@@ -387,12 +410,21 @@
     renderTeam();
 
     const position = sortedProjects().indexOf(p) + 1;
+    const hasClientView = p.id === CLIENT.projectId;
     showNotice(fillText(COPY.team.sentNotice, {
       contact: p.contact, name: p.name, position: ordinal(position)
-    }), true);
+    }), true, hasClientView ? fillText(COPY.team.seeClient, { contact: p.contact }) : null);
     showMove(offsets, p.id);
 
-    // Next job: the top row if it still needs an update, otherwise the h1.
+    // Alder & Pine: the next step is to see the update as the client does,
+    // so focus goes to that link, with the whole message in view.
+    if (hasClientView) {
+      $("see-client").focus({ preventScroll: true });
+      $("team-notice").scrollIntoView({ block: "nearest" });
+      return;
+    }
+
+    // Other clients. Next job: the top row if it still needs an update, otherwise the h1.
     const top = sortedProjects()[0];
     if (statusFor(daysSince(top)).key !== "ok") rowButton(top.id).focus();
     else $("team-title").focus();
@@ -564,7 +596,11 @@
     });
     document.title = COPY.titles[view] + " | " + PRODUCT_NAME;
     if (view !== "team" && dialog.open) dialog.close();
-    if (moveFocus) $(view + "-title").focus();
+    // A new view starts at the top of the page.
+    if (moveFocus) {
+      $(view + "-title").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }
 
   // ---------- Start ----------

@@ -188,7 +188,8 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .intro { display: grid; gap: 6px; }
 .intro-line { color: var(--text-2); max-width: var(--measure); }
 
-.message-text { white-space: pre-line; max-width: var(--measure); }
+/* pre-wrap keeps a sent message exactly as it was typed. */
+.message-text { white-space: pre-wrap; max-width: var(--measure); }
 
 /* ---------- Buttons ---------- */
 .button {
@@ -200,6 +201,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
 }
 .button.primary { background: var(--main); color: #FFFFFF; }
 .button.primary:hover { background: var(--main-hover); }
@@ -276,6 +278,30 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .need-sent svg { flex: none; margin-top: 2px; }
 .need.is-sent .need-actions { margin-top: 2px; }
 
+/* An update sent this session: the message and a first look at the
+   homepage. Phones: the picture first. Wider: message left, picture right. */
+.new-update-date { color: var(--text); font-size: var(--size-1); font-weight: 600; }
+.new-update-body {
+  display: grid; gap: 16px;
+  padding: 16px var(--pad) var(--pad);
+  border-top: 1px solid var(--divider);
+}
+.first-look { margin: 0; display: grid; gap: 6px; }
+.first-look-frame {
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-small);
+  overflow: hidden;
+}
+.first-look-bar {
+  display: flex; gap: 5px;
+  padding: 6px 8px;
+  background: var(--page);
+  border-bottom: 1px solid var(--divider);
+}
+.first-look-bar span { width: 7px; height: 7px; border-radius: 50%; background: var(--control); }
+.first-look-picture svg { display: block; width: 100%; height: auto; }
+.first-look figcaption { color: var(--text-2); font-size: var(--size-1); }
+
 /* Updates */
 .updates { border-top: 1px solid var(--divider); }
 .update { display: grid; gap: 4px; padding: 18px var(--pad); }
@@ -307,6 +333,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 }
 
 .notice-text { flex: 1 1 16rem; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .notice-lantern { width: 24px; height: 24px; flex: none; }
 
 /* The lantern moment: after Mark as sent, the glass goes from unlit to lit
@@ -558,6 +585,14 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
     background: var(--divider);
   }
   .stage.is-done::after { background: var(--main); }
+
+  .new-update-body {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 26rem);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .new-update-text { grid-column: 1; grid-row: 1; }
+  .first-look { grid-column: 2; grid-row: 1; }
 
   /* Team rows: status and action always in the same columns */
   .row {

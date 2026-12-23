@@ -41,8 +41,14 @@ const COPY = {
     undo: "Undo",
     sentNote: "Marked as sent today. {lead} will confirm once she's checked it.",
     updatesTitle: "Updates",
+    // Once an update has been sent this session, it gets its own card above
+    // Stages and the list below is titled this instead.
+    earlierUpdatesTitle: "Earlier updates",
+    firstLookCaption: "First look: work in progress",
     noChange: "No change",
-    newUpdateTitle: "New update from {lead}"
+    newUpdateTitle: "New update from {lead}",
+    // The title of a sent update once a newer one has replaced it in the card.
+    sentUpdateTitle: "Update from {lead}"
   },
 
   team: {
@@ -65,6 +71,8 @@ const COPY = {
     status: { overdue: "Overdue", due: "Update due", ok: "On track" },
     write: "Write update",
     sentNotice: "Marked as sent to {contact} at {name}. Now {position} in the list. No email was sent.",
+    // Only for the client that has a client view.
+    seeClient: "See what {contact} sees",
     undoneNotice: "Undone. {name} is back to {days}.",
     undo: "Undo"
   },
@@ -90,6 +98,32 @@ const CLIENT = {
   // The client's logo: a one-color tree mark, drawn in currentColor.
   mark: '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.5l4.6 5.6h-2.3l3.8 4.6h-2.4l4 5H2.3l4-5H3.9l3.8-4.6H5.4z"/><rect fill="currentColor" x="8.9" y="16.4" width="2.2" height="2.8" rx="0.4"/></svg>',
   launchOffset: 24,
+  // A first look at the homepage, shown with an update sent this session.
+  // A picture only: nothing in it is a link or can take focus.
+  firstLook: `<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Work in progress: the Alder &amp; Pine Stays homepage, with a lit cabin among pine trees at dusk and a search bar for dates and guests">
+<rect width="800" height="500" fill="#14565B"/>
+<circle cx="668" cy="128" r="26" fill="#F6F8F7"/>
+<path d="M0 290 150 205 290 275 450 190 610 270 720 220 800 262V500H0Z" fill="#104649"/>
+<path d="M0 372Q200 338 400 356T800 346V500H0Z" fill="#0B3437"/>
+<g fill="#0B3437">
+<path id="fl-pine" d="M60 372V356H20L48 312H32L58 268H46L70 216 94 268H82L108 312H92L120 356H80V372Z"/>
+<use href="#fl-pine" transform="translate(88 62) scale(.84)"/><use href="#fl-pine" transform="translate(640 20) scale(.96)"/><use href="#fl-pine" transform="translate(576 96) scale(.74)"/>
+</g>
+<path d="M388 366V286L474 232 560 286V366Z" fill="#14211F"/>
+<path d="M368 294 474 224 580 294 572 306 474 242 376 306Z" fill="#F6F8F7"/>
+<path d="M518 254V222H538V268Z" fill="#14211F"/>
+<g fill="#F2A93B"><rect x="408" y="304" width="38" height="34" rx="2"/><rect x="502" y="304" width="38" height="34" rx="2"/><path d="M462 366V308H488V366Z"/><path d="M474 254 486 270H462Z"/></g>
+<path d="M427 304V338M408 321H446M521 304V338M502 321H540" stroke="#14211F" stroke-width="3"/>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" fill="#FFF">
+<path transform="translate(32 22) scale(2.1)" d="M10 1.5l4.6 5.6h-2.3l3.8 4.6h-2.4l4 5H2.3l4-5H3.9l3.8-4.6H5.4zM8.9 16.4h2.2v2.8H8.9z"/>
+<text x="88" y="54" font-size="25" font-weight="700">Alder &amp; Pine Stays</text>
+<text x="36" y="142" font-size="46" font-weight="700">Fourteen cabins,</text><text x="36" y="192" font-size="46" font-weight="700">one quiet forest.</text>
+</g>
+<rect x="36" y="402" width="728" height="68" rx="12" fill="#FFF"/>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="23" fill="#52605D"><text x="62" y="444">Arrive</text><text x="232" y="444">Leave</text><text x="402" y="444">Guests</text></g>
+<path d="M206 418V454M376 418V454" stroke="#DCE3E1" stroke-width="2"/>
+<rect x="596" y="412" width="158" height="48" rx="8" fill="#14565B"/><text x="675" y="444" text-anchor="middle" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="23" font-weight="700" fill="#FFF">Search</text>
+</svg>`,
   stages: [
     { name: "Kickoff", state: "done", offset: -18 },
     { name: "Content", state: "done", offset: -10 },
