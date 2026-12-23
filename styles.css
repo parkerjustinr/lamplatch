@@ -70,8 +70,9 @@ a { color: var(--main); }
   outline: 3px solid var(--main);
   outline-offset: 2px;
 }
-h1:focus, main:focus { outline: none; }
-h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-radius: 4px; }
+/* Headings and main take focus only so screen readers follow a view change.
+   They are not controls, so they show no ring. */
+h1:focus, h1:focus-visible, main:focus, main:focus-visible { outline: none; }
 
 .sr-only {
   position: absolute;
