@@ -206,9 +206,9 @@ Maeve`
     situation: "Homepage design is with them. Waiting on their notes.",
     template: `Hi Imogen,
 
-Your homepage design is ready to look at. We opened with the harbor view from Cottage 3, because it shows guests where they'll be waking up.
+There's no rush on your homepage notes. If it's easier to talk it through than write it down, send me a couple of times that work and I'll call you.
 
-Tell me what feels right and what doesn't. Rough notes are fine. If we haven't talked by {next}, I'll check in.
+While you look, we're setting up the cottage pages. I'll write again on {next}.
 
 Maeve`
   },
@@ -239,9 +239,11 @@ Maeve`
     sentSituation: "Homepage design is with Nell. Waiting on her notes.",
     template: `Hi Nell,
 
-The cabin page has a layout we like. Photos come first, then the price and open dates, so guests don't have to hunt for either.
+Your homepage design is ready to look at. You haven't heard from me since {last}, and that's too long, so here's where we are.
 
-We're checking it next to the homepage now. I'll write again on {next}.
+There are two things I want your opinion on. Does it feel like your place? And is there anything your guests always ask about that we should show them first?
+
+The photos are stand-ins until you send your 10 favorites, so look past those for now. Rough notes are fine. We're starting on the cabin page next, and I'll write again on {next} either way.
 
 Maeve`
   },
