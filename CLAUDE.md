@@ -7,7 +7,7 @@ that builds vacation rental websites. It answers one problem. Clients lose
 confidence when they don't hear back, so they should be updated before they
 ask, even when nothing has changed.
 
-It must feel like calm software someone uses every day, not a marketing page.
+It should feel like calm software someone uses every day.
 
 - Plain HTML, CSS and vanilla JS. No framework, no build step, no fetch calls.
 - One page, two views by hash: `#client` (default) and `#team`.
@@ -62,11 +62,16 @@ session, then by name. Projects sent this session go last, in the order sent.
 
 Amber (`--accent`, `--accent-tint`) means one thing only: someone is waiting.
 
-- Overdue: solid amber with `--text` on it.
-- Update due: the amber tint.
-- On track: no amber at all.
+- Overdue rows: the whole row has the `--accent-tint` background, and the
+  status is solid amber (`--accent`) with `--text` on it. Hover and pressed
+  stay amber-toned: `--accent-hover` and `--accent-press`.
+- Update due rows: a white row. Only the status uses the tint, with an amber
+  border.
+- On track rows: no amber at all.
+- In forced-colors mode backgrounds are dropped, so overdue rows get a heavy
+  left edge and a thicker status outline. The word "Overdue" is always there.
 - Never use amber as text color, and never use it for decoration, links,
-  focus or anything else.
+  focus, borders on other elements, or anything else.
 
 Everything interactive uses the main color (`--main`, `--main-tint`).
 
@@ -96,14 +101,19 @@ Everything interactive uses the main color (`--main`, `--main-tint`).
   you read: where the project is and when the next update comes, first. The
   team view is a list you work through: one compact row per client.
 - Team rows: the day count is the largest thing in each row. Status and
-  "Write update" sit in the same columns on every row. Overdue rows get an
-  amber bar and solid amber status. Update due rows get the amber tint only.
-  On track rows recede (muted day count and situation) but stay readable.
+  "Write update" sit in the same columns on every row. "Write update" is
+  plain text, since the whole row is the button. Overdue rows have an amber
+  tint background and solid amber status. Update due rows stay white with a
+  tinted status. On track rows recede (muted day count and situation) but
+  stay readable.
 - Client view: stages run across from 768px and down on phones. From 1024px,
   updates take the main column and "What we need from you" sits beside them.
   On phones, what we need comes before the updates (that is also DOM order).
 - Five type sizes only, as `--size-1` to `--size-5` (14, 16, 20, 28, 36px).
-  Body is 16px. Message text is capped at `--measure` (65ch).
+  Three weights only: 400, 600 and 700. Body is 16px. Message text is capped
+  at `--measure` (65ch).
+- One container per element. No boxes inside cards, no colored left-border
+  strips, no pills except real statuses.
 - Interaction shades: `--main-hover` and `--main-press`. Errors use `--error`.
 - The dialog grows its textarea to fit the draft. Under 640px it fills the
   screen, and `visualViewport` keeps its buttons above the on-screen keyboard.

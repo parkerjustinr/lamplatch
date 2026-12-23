@@ -52,5 +52,8 @@ function formatShort(d, today) {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
+// "January 25".
+const formatMonthDay = d => d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+
 // "Monday, December 28".
 const formatLong = d => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });

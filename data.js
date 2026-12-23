@@ -26,21 +26,18 @@ const COPY = {
     nextUpdate: "Your next update is {date}, even if nothing has changed.",
     launch: "Launch is planned for the week of {date}.",
     lead: "Your project lead is {lead}.",
-    stagesTitle: "Where things stand",
+    stagesTitle: "Stages",
     stageState: { done: "Done", current: "In progress", upcoming: "Coming up" },
     needsTitle: "What we need from you",
     needsAll: n => (n === 1 ? "1 thing" : n + " things"),
     needsLeft: n => n + " left",
     needsNone: "Nothing right now. We have everything we need.",
     due: "Due {date}",
-    why: "Why we need it",
     markSent: "Mark as sent",
     undo: "Undo",
     sentNote: "Marked as sent today. {lead} will confirm once she's checked it.",
     updatesTitle: "Updates",
-    from: "From {lead}",
     noChange: "No change",
-    newTag: "New",
     newUpdateTitle: "New update from {lead}"
   },
 
@@ -124,7 +121,7 @@ const CLIENT = {
       offset: -4,
       title: "No change since our last note",
       noChange: true,
-      body: "Nothing new to show today. We're trying two versions of the cabin page and neither is ready to share yet. You're still on schedule, and there's nothing you need to do."
+      body: "Nothing new to show today. We're trying two versions of the homepage and neither is ready to share yet. You're still on schedule, and there's nothing you need to do."
     },
     {
       offset: -6,
@@ -159,7 +156,7 @@ const PROJECTS = [
     name: "Marrowbrook Lodges",
     size: "9 lodges",
     contact: "Walt",
-    stage: "Property system connected",
+    stage: "Property system",
     days: 6,
     situation: "Waiting on their property system's support team. Nothing has moved.",
     template: `Hi Walt,
