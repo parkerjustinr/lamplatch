@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch tracker</title>
+  <meta name="description" content="A launch tracker for vacation rental websites. Clients see where their project stands, and the team sees who is waiting to hear back.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip-link"></a>
+
+  <header class="site-header">
+    <p class="concept" id="concept-banner"></p>
+    <div class="bar">
+      <div class="wrap bar-inner">
+        <span class="brand" data-product-name></span>
+        <nav id="views-nav">
+          <ul class="nav-list">
+            <li><a href="#client" data-view-link="client"></a></li>
+            <li><a href="#team" data-view-link="team"></a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="wrap noscript">
+      <p>This launch tracker needs JavaScript to show project status. Turn JavaScript on and reload the page.</p>
+    </div>
+  </noscript>
+
+  <main id="main" class="wrap" tabindex="-1">
+
+    <section id="view-client" class="view" aria-labelledby="client-title" hidden>
+      <div class="intro">
+        <p class="eyebrow" id="client-eyebrow"></p>
+        <h1 id="client-title" tabindex="-1"></h1>
+        <p class="next-update" id="client-next"></p>
+        <p class="intro-line" id="client-launch"></p>
+        <p class="intro-line" id="client-lead"></p>
+      </div>
+
+      <section class="card" aria-labelledby="stages-title">
+        <h2 class="card-title" id="stages-title"></h2>
+        <ol class="stages" id="stages"></ol>
+      </section>
+
+      <div class="columns">
+        <section class="card" aria-labelledby="needs-title">
+          <div class="card-head">
+            <h2 class="card-title" id="needs-title"></h2>
+            <p class="needs-count" id="needs-count" aria-live="polite"></p>
+          </div>
+          <ol class="needs" id="needs"></ol>
+        </section>
+
+        <section class="card" aria-labelledby="updates-title">
+          <h2 class="card-title" id="updates-title"></h2>
+          <ol class="updates" id="updates"></ol>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-team" class="view" aria-labelledby="team-title" hidden>
+      <div class="intro">
+        <h1 id="team-title" tabindex="-1"></h1>
+        <p class="intro-line" id="team-rule"></p>
+      </div>
+
+      <div id="team-notice" role="status"></div>
+
+      <section class="card" aria-labelledby="team-list-title">
+        <h2 class="sr-only" id="team-list-title"></h2>
+        <ol class="rows" id="team-rows"></ol>
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-name" data-product-name></p>
+      <p id="footer-text"></p>
+      <p id="footer-today" hidden></p>
+    </div>
+  </footer>
+
+  <dialog id="update-dialog" aria-labelledby="dialog-title">
+    <form class="dialog-body" id="dialog-form" novalidate>
+      <h2 id="dialog-title"></h2>
+      <p class="dialog-meta" id="dialog-last"></p>
+      <p class="dialog-situation" id="dialog-situation"></p>
+      <div class="dialog-sent" id="dialog-sent" hidden>
+        <h3 id="dialog-sent-title"></h3>
+        <p class="message-text" id="dialog-sent-text"></p>
+      </div>
+      <label class="field-label" for="dialog-message" id="dialog-label"></label>
+      <p class="hint" id="dialog-hint"></p>
+      <textarea id="dialog-message" rows="12" spellcheck="true"></textarea>
+      <p class="error" id="dialog-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="submit" class="button primary" id="dialog-send"></button>
+        <button type="button" class="button secondary" id="dialog-cancel"></button>
+        <p class="dialog-demo" id="dialog-demo"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="dates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
