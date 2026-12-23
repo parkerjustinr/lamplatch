@@ -237,8 +237,197 @@
     }));
   }
 
-  // Replaced by the update dialog in the next milestone.
-  function openDialog() {}
+  const ordinal = n => {
+    const tens = n % 100, ones = n % 10;
+    if (tens >= 11 && tens <= 13) return n + "th";
+    return n + (ones === 1 ? "st" : ones === 2 ? "nd" : ones === 3 ? "rd" : "th");
+  };
+
+  const daysPhrase = n => (n === 0 ? COPY.team.days(0) : n + " " + COPY.team.days(n));
+
+  function rowButton(id) {
+    return document.querySelector(`.row[data-project="${id}"]`);
+  }
+
+  // The status message above the list. The role="status" container stays in
+  // the page so screen readers announce what is put inside it.
+  function showNotice(text, withUndo) {
+    const notice = h("div", { class: "notice" }, h("p", null, text));
+    if (withUndo) {
+      notice.append(h("button", { type: "button", class: "button secondary", onclick: undoSend }, COPY.team.undo));
+    }
+    $("team-notice").replaceChildren(notice);
+  }
+
+  // ---------- Mark as sent and undo ----------
+
+  function markSent(p, text) {
+    // Everything Undo needs to put back.
+    const before = {
+      id: p.id,
+      lastUpdate: p.lastUpdate,
+      sent: p.sent,
+      sentOrder: p.sentOrder,
+      sentMessage: p.sentMessage,
+      draft: text,
+      clientUpdate: null
+    };
+
+    p.sent = true;
+    p.sentOrder = ++state.sendCount;
+    p.sentMessage = text;
+    p.draft = "";
+    p.lastUpdate = TODAY;
+
+    if (p.id === CLIENT.projectId) {
+      const update = {
+        date: TODAY,
+        title: fillText(COPY.client.newUpdateTitle, { lead: LEAD }),
+        body: text,
+        isNew: true
+      };
+      state.updates.unshift(update);
+      before.clientUpdate = update;
+    }
+    state.undo = before;
+
+    renderClient();
+    renderTeam();
+
+    const position = sortedProjects().indexOf(p) + 1;
+    showNotice(fillText(COPY.team.sentNotice, {
+      contact: p.contact, name: p.name, position: ordinal(position)
+    }), true);
+
+    // Next job: the top row if it still needs an update, otherwise the h1.
+    const top = sortedProjects()[0];
+    if (statusFor(daysSince(top)).key !== "ok") rowButton(top.id).focus();
+    else $("team-title").focus();
+  }
+
+  function undoSend() {
+    const before = state.undo;
+    if (!before) return;
+    const p = projectById(before.id);
+    p.lastUpdate = before.lastUpdate;
+    p.sent = before.sent;
+    p.sentOrder = before.sentOrder;
+    p.sentMessage = before.sentMessage;
+    p.draft = before.draft;
+    if (before.clientUpdate) {
+      state.updates = state.updates.filter(u => u !== before.clientUpdate);
+    }
+    state.undo = null;
+
+    renderClient();
+    renderTeam();
+    showNotice(fillText(COPY.team.undoneNotice, { name: p.name, days: daysPhrase(daysSince(p)) }), false);
+    rowButton(p.id).focus();
+  }
+
+  // ---------- Update dialog ----------
+
+  const dialog = $("update-dialog");
+  const field = $("dialog-message");
+  let dialogProject = null;
+  let sentFromDialog = false;
+
+  // The edited text if there is one, otherwise the filled-in template.
+  function draftFor(p) {
+    if (p.draft != null) return p.draft;
+    return fillText(p.template, {
+      last: formatLong(lastUpdateOf(p)),
+      next: formatLong(addWorkdays(TODAY, UPDATE_EVERY))
+    });
+  }
+
+  function showError(show) {
+    $("dialog-error").hidden = !show;
+    if (show) {
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", "dialog-hint dialog-error");
+    } else {
+      field.removeAttribute("aria-invalid");
+      field.setAttribute("aria-describedby", "dialog-hint");
+    }
+  }
+
+  function openDialog(id) {
+    const p = projectById(id);
+    const D = COPY.dialog;
+    dialogProject = p;
+    sentFromDialog = false;
+
+    $("dialog-title").textContent = fillText(D.title, { name: p.name });
+    $("dialog-last").textContent = fillText(D.lastUpdate, { date: formatShort(lastUpdateOf(p), TODAY) });
+    $("dialog-situation").textContent = p.situation;
+
+    // Already sent this session: show what went out, and start a follow-up.
+    $("dialog-sent").hidden = !p.sent;
+    $("dialog-sent-title").textContent = D.sentToday;
+    $("dialog-sent-text").textContent = p.sentMessage;
+
+    $("dialog-label").textContent = fillText(p.sent ? D.followUp : D.message, { contact: p.contact });
+    $("dialog-hint").textContent = D.hint;
+    $("dialog-error").textContent = D.empty;
+    $("dialog-send").textContent = D.send;
+    $("dialog-cancel").textContent = D.cancel;
+    $("dialog-demo").textContent = D.demo;
+
+    field.value = draftFor(p);
+    showError(false);
+
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    field.focus();
+    field.setSelectionRange(0, 0);
+    field.scrollTop = 0;
+  }
+
+  // Closing never loses edits: every keystroke is kept on the project.
+  field.addEventListener("input", () => {
+    if (!dialogProject) return;
+    dialogProject.draft = field.value;
+    if (field.value.trim()) showError(false);
+  });
+
+  $("dialog-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const text = field.value.trim();
+    if (!text) {
+      showError(true);
+      field.focus();
+      return;
+    }
+    sentFromDialog = true;
+    dialog.close();
+    markSent(dialogProject, text);
+  });
+
+  $("dialog-cancel").addEventListener("click", () => dialog.close());
+
+  // Close on a click outside the dialog box. Only when the press also started
+  // outside, so selecting text and releasing outside does not close it.
+  let pressedOutside = false;
+  const outside = event => {
+    const r = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < r.left || event.clientX > r.right ||
+      event.clientY < r.top || event.clientY > r.bottom);
+  };
+  dialog.addEventListener("pointerdown", event => { pressedOutside = outside(event); });
+  dialog.addEventListener("click", event => {
+    if (pressedOutside && outside(event)) dialog.close();
+    pressedOutside = false;
+  });
+
+  // Escape closes natively. Whatever closed it, return focus to the row.
+  dialog.addEventListener("close", () => {
+    if (!sentFromDialog && dialogProject && currentView() === "team") {
+      const row = rowButton(dialogProject.id);
+      if (row) row.focus();
+    }
+    dialogProject = null;
+  });
 
   // ---------- Views and routing ----------
 
@@ -253,6 +442,7 @@
       else link.removeAttribute("aria-current");
     });
     document.title = COPY.titles[view] + " | " + PRODUCT_NAME;
+    if (view !== "team" && dialog.open) dialog.close();
     if (moveFocus) $(view + "-title").focus();
   }
 

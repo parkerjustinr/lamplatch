@@ -13,13 +13,15 @@ It must feel like calm software someone uses every day, not a marketing page.
 - One page, two views by hash: `#client` (default) and `#team`.
 - State lives in memory. Switching views keeps it. A refresh resets it.
 - Served as static files from the repository root. Keep every path relative.
+- One typeface, Hanken Grotesk, from a hosted font service, with `system-ui`
+  as the fallback.
 
 ## Where content lives
 
 - `data.js` holds every name and every piece of copy: the product name
   (`PRODUCT_NAME`, used in the header, page titles and footer), the lead
   (`LEAD`), all interface text (`COPY`), the client view's stages, requests
-  and updates (`CLIENT`), and every team project with its draft (`PROJECTS`).
+  and updates (`CLIENT`), and every team project with its draft update (`PROJECTS`, `template`).
 - Don't put copy in `app.js` or `index.html`. The only exception is the
   `<noscript>` message and the static fallback title and meta description.
 - All names and data are fictional. Never use real company names or logos,
@@ -67,6 +69,17 @@ Amber (`--accent`, `--accent-tint`) means one thing only: someone is waiting.
   focus or anything else.
 
 Everything interactive uses the main color (`--main`, `--main-tint`).
+
+## Sending an update (team view)
+
+- Clicking a row opens a native `<dialog>` with an editable draft. Edits are
+  kept on the project, so closing (Cancel, Escape, outside click) loses nothing.
+- An empty message shows an error and keeps the dialog open.
+- Mark as sent sets the last update to today, re-sorts, updates the h1 and
+  shows a `role="status"` message with Undo. Undo restores everything.
+- For Alder & Pine Stays, the sent message is added to the top of the client
+  view's updates, which moves its next update date.
+- Nothing is ever sent anywhere.
 
 ## Accessibility
 

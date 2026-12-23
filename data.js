@@ -150,6 +150,7 @@ const CLIENT = {
 };
 
 // Every project in the team view. `days` is workdays since the last update.
+// `template` is the draft update, which the team can edit before sending.
 // {last} and {next} in a draft become long dates: the last update, and
 // 3 workdays after today.
 const PROJECTS = [
@@ -161,7 +162,7 @@ const PROJECTS = [
     stage: "Property system connected",
     days: 6,
     situation: "Waiting on their property system's support team. Nothing has moved.",
-    draft: `Hi Walt,
+    template: `Hi Walt,
 
 Nothing has changed since I wrote on {last}, and I didn't want you to have to ask. We're still waiting for your property system's support team to switch on the connection to your new site. I've asked them again today.
 
@@ -177,7 +178,7 @@ Maeve`
     stage: "Review",
     days: 5,
     situation: "7 of their 11 review changes are done. Nobody has told them.",
-    draft: `Hi Bettina,
+    template: `Hi Bettina,
 
 Thanks for your notes, they were easy to work from. 7 of the 11 changes are done, including the new pool photos and the pet fee showing on every home.
 
@@ -193,7 +194,7 @@ Maeve`
     stage: "Content",
     days: 4,
     situation: "Photos are in for 16 of 22 condos. We haven't said we got them.",
-    draft: `Hi Desmond,
+    template: `Hi Desmond,
 
 Your photos came through, thank you. That's 16 of 22 condos ready to go.
 
@@ -209,7 +210,7 @@ Maeve`
     stage: "Design",
     days: 3,
     situation: "Homepage design is ready to show.",
-    draft: `Hi Imogen,
+    template: `Hi Imogen,
 
 Your homepage design is ready to look at. We opened with the harbor view from Cottage 3, because it shows guests where they'll be waking up.
 
@@ -225,7 +226,7 @@ Maeve`
     stage: "Launch",
     days: 2,
     situation: "3 of 5 launch checks are done.",
-    draft: `Hi Vikram,
+    template: `Hi Vikram,
 
 3 of the 5 launch checks are done. We made a test booking on Cabin 12, and the price, cleaning fee and confirmation email were all right.
 
@@ -241,7 +242,7 @@ Maeve`
     stage: "Design",
     // No `days`: read from the newest entry in CLIENT.updates.
     situation: "Cabin page design is in progress.",
-    draft: `Hi Nell,
+    template: `Hi Nell,
 
 The cabin page has a layout we like. Photos come first, then the price and open dates, so guests don't have to hunt for either.
 
@@ -257,7 +258,7 @@ Maeve`
     stage: "Kickoff",
     days: 1,
     situation: "Kickoff call is done. Content list is with them.",
-    draft: `Hi Paula,
+    template: `Hi Paula,
 
 It was good to talk through the plan. You have the list of what we need for your 6 homes, and photos matter most.
 
@@ -273,7 +274,7 @@ Maeve`
     stage: "Content",
     days: 0,
     situation: "Descriptions are approved.",
-    draft: `Hi Corinne,
+    template: `Hi Corinne,
 
 Thanks for approving the descriptions so quickly. We're loading them in for all 8 stays now.
 
