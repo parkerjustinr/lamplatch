@@ -500,6 +500,9 @@
 
   // Escape closes natively. Whatever closed it, return focus to the row.
   dialog.addEventListener("close", () => {
+    // The close event fires a moment after the dialog shuts. If it was
+    // reopened in the meantime, this event belongs to the old one: ignore it.
+    if (dialog.open) return;
     if (!sentFromDialog && dialogProject && currentView() === "team") {
       const row = rowButton(dialogProject.id);
       if (row) row.focus();
