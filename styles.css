@@ -301,7 +301,7 @@ main.wrap { padding-top: 32px; padding-bottom: 48px; }
   grid-column: 2;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
 }
-.row-stage { display: grid; font-size: 0.9375rem; }
+.row-stage { display: grid; flex-basis: 100%; font-size: 0.9375rem; }
 .row-stage-label { color: var(--text-2); font-size: 0.75rem; }
 .row-action { color: var(--main); font-weight: 600; margin-left: auto; }
 
@@ -377,6 +377,7 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
 @media (min-width: 600px) {
   .wrap { padding: 0 24px; }
   .row { grid-template-columns: 88px minmax(0, 1fr); padding: 16px var(--pad); }
+  .row-stage { flex-basis: auto; width: 13rem; }
 }
 
 @media (min-width: 768px) {

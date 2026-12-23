@@ -27,8 +27,14 @@
     updates: CLIENT.updates.map(u => ({ ...u, date: fromAnchor(u.offset) })),
     projects: PROJECTS.map(p => ({
       ...p,
-      lastUpdate: p.id === CLIENT.projectId ? null : fromAnchor(-p.days)
-    }))
+      lastUpdate: p.id === CLIENT.projectId ? null : fromAnchor(-p.days),
+      sent: false,       // marked as sent this session
+      sentOrder: 0,      // 1 for the first sent this session, and so on
+      sentMessage: "",
+      draft: null        // edited text, kept when the dialog closes
+    })),
+    sendCount: 0,
+    undo: null
   };
 
   const projectById = id => state.projects.find(p => p.id === id);
@@ -184,10 +190,55 @@
 
   // ---------- Team view ----------
 
-  function renderTeam() {
-    $("team-title").textContent = "Team view";
-    $("team-rule").textContent = COPY.team.rule;
+  const daysSince = p => workdaysBetween(lastUpdateOf(p), TODAY);
+
+  // Longest wait first. Ties: not sent this session first, then by name.
+  // Projects sent this session go last, in the order they were sent.
+  function sortedProjects() {
+    return state.projects.slice().sort((a, b) => {
+      if (a.sent !== b.sent) return a.sent ? 1 : -1;
+      if (a.sent) return a.sentOrder - b.sentOrder;
+      return daysSince(b) - daysSince(a) || a.name.localeCompare(b.name);
+    });
   }
+
+  function renderTeam() {
+    const T = COPY.team;
+    const projects = sortedProjects();
+    const statuses = projects.map(p => statusFor(daysSince(p)).key);
+    const overdue = statuses.filter(s => s === "overdue").length;
+    const due = statuses.filter(s => s === "due").length;
+
+    $("team-title").textContent = T.headline(overdue, due);
+    $("team-rule").textContent = T.rule;
+    $("team-list-title").textContent = T.listLabel;
+
+    $("team-rows").replaceChildren(...projects.map(p => {
+      const days = daysSince(p);
+      const status = statusFor(days);
+      return h("li", null,
+        h("button", { type: "button", class: "row", "data-project": p.id, onclick: () => openDialog(p.id) },
+          h("span", { class: "row-days" },
+            h("span", { class: "days-num", "aria-hidden": days === 0 ? "true" : null }, String(days)),
+            h("span", { class: "days-label" }, T.days(days))),
+          h("span", { class: "row-main" },
+            h("span", { class: "row-name" }, p.name),
+            h("span", { class: "row-meta" }, p.size + ", " + p.contact),
+            h("span", { class: "row-situation" }, p.situation)),
+          h("span", { class: "row-side" },
+            h("span", { class: "row-stage" },
+              h("span", { class: "row-stage-label" }, T.stage),
+              h("span", null, p.stage)),
+            h("span", { class: "row-status" },
+              h("span", { class: "status status-" + status.key }, status.label)),
+            h("span", { class: "row-action" }, T.write))
+        )
+      );
+    }));
+  }
+
+  // Replaced by the update dialog in the next milestone.
+  function openDialog() {}
 
   // ---------- Views and routing ----------
 
