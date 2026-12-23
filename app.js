@@ -44,6 +44,9 @@
   // so both views always agree.
   const lastUpdateOf = p => (p.id === CLIENT.projectId ? state.updates[0].date : p.lastUpdate);
 
+  // True when the client view's newest update was sent from the team view.
+  const sentToClient = () => Boolean(state.updates[0].sentHere);
+
   // The note on a project's row, which can change once an update is sent.
   const situationOf = p => (p.sent && p.sentSituation) || p.situation;
 
@@ -123,8 +126,12 @@
     );
     $("client-title").textContent = C.headline;
 
-    const next = addWorkdays(lastUpdateOf(p), UPDATE_EVERY);
-    $("client-next").replaceChildren(...fill(C.nextUpdate, { date: h("strong", null, formatLong(next)) }));
+    // Once an update has been sent this session, say when the next one is.
+    // Before that, the next date would be in the past, so say when the last was.
+    const last = lastUpdateOf(p);
+    $("client-next").replaceChildren(...(sentToClient()
+      ? fill(C.nextUpdate, { date: h("strong", null, formatLong(addWorkdays(last, UPDATE_EVERY))) })
+      : fill(C.lastUpdate, { date: h("strong", null, formatLong(last)) })));
     $("client-launch").textContent = fillText(C.launch, {
       date: formatMonthDay(mondayOf(fromAnchor(CLIENT.launchOffset)))
     });
@@ -368,7 +375,8 @@
       const update = {
         date: TODAY,
         title: fillText(COPY.client.newUpdateTitle, { lead: LEAD }),
-        body: text
+        body: text,
+        sentHere: true
       };
       state.updates.unshift(update);
       before.clientUpdate = update;

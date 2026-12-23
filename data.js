@@ -23,6 +23,10 @@ const COPY = {
 
   client: {
     headline: "Your new site is in the design stage.",
+    // Before an update is sent this session the page says when the last one
+    // was, since the next one would already be in the past. After, it says
+    // when the next one is.
+    lastUpdate: "Your last update was {date}.",
     nextUpdate: "Your next update is {date}, even if nothing has changed.",
     launch: "Launch is planned for the week of {date}.",
     lead: "Your project lead is {lead}.",
@@ -99,7 +103,7 @@ const CLIENT = {
       id: "photos",
       title: "Your 10 favorite cabin photos",
       due: 2,
-      why: "The homepage is built around them. Without your picks, we'd be guessing which cabins guests should see first."
+      why: "The homepage is using stand-ins for now. Your picks decide which cabins guests see first."
     },
     {
       id: "policy",
@@ -120,6 +124,12 @@ const CLIENT = {
       offset: -6,
       title: "Your property system is connected",
       body: "All 14 cabins are pulling live rates and open dates into the test site. We checked three dates against your calendar and they all matched. Design starts tomorrow."
+    },
+    {
+      offset: -8,
+      title: "No change since our last note",
+      noChange: true,
+      body: "Nothing new today. We've asked for access to your property system and haven't heard back yet, which is normal. You're still on schedule, and there's nothing you need to do."
     },
     {
       offset: -10,
