@@ -1,0 +1,284 @@
+/*
+  All names, copy and seed data live in this file.
+  Every date offset is in workdays from anchor(today), see dates.js.
+  Templates use {name} placeholders that app.js fills in.
+*/
+
+// The product name. Changing it updates the header, page titles and footer.
+const PRODUCT_NAME = "Lamplatch";
+
+// The studio's project lead. Every update is from this person.
+const LEAD = "Maeve";
+
+const COPY = {
+  banner: "Concept by Justin Parker. All names and data are fictional.",
+  footer: "Demo only. Nothing you mark as sent goes anywhere. Refresh to start over.",
+  todayOverride: "Dates are shown as if today were {date}.",
+  skipLink: "Skip to main content",
+  nav: { label: "Views", client: "Client view", team: "Team view" },
+  titles: {
+    client: "Alder & Pine Stays project status",
+    team: "Clients waiting on an update"
+  },
+
+  client: {
+    headline: "Your new site is in the design stage.",
+    nextUpdate: "Your next update is {date}, even if nothing has changed.",
+    launch: "Launch is planned for the week of {date}.",
+    lead: "Your project lead is {lead}.",
+    stagesTitle: "Where things stand",
+    stageState: { done: "Done", current: "In progress", upcoming: "Coming up" },
+    needsTitle: "What we need from you",
+    needsAll: n => (n === 1 ? "1 thing" : n + " things"),
+    needsLeft: n => n + " left",
+    needsNone: "Nothing right now. We have everything we need.",
+    due: "Due {date}",
+    why: "Why we need it",
+    markSent: "Mark as sent",
+    undo: "Undo",
+    sentNote: "Marked as sent today. {lead} will confirm once she's checked it.",
+    updatesTitle: "Updates",
+    from: "From {lead}",
+    noChange: "No change",
+    newTag: "New",
+    newUpdateTitle: "New update from {lead}"
+  },
+
+  team: {
+    headline(overdue, due) {
+      if (overdue === 1) return "1 client is waiting to hear from you.";
+      if (overdue > 1) return overdue + " clients are waiting to hear from you.";
+      if (due === 1) return "1 client is due an update.";
+      if (due > 1) return due + " clients are due an update.";
+      return "Nobody is waiting to hear from you.";
+    },
+    rule: "Longest wait first. An update is due after 3 working days and overdue at 5, even when nothing has changed.",
+    listLabel: "Clients, longest wait first",
+    days(n) {
+      if (n === 0) return "Updated today";
+      return n === 1 ? "day since update" : "days since update";
+    },
+    stage: "Stage",
+    status: { overdue: "Overdue", due: "Update due", ok: "On track" },
+    write: "Write update",
+    sentNotice: "Marked as sent to {contact} at {name}. Now {position} in the list. No email was sent.",
+    undoneNotice: "Undone. {name} is back to {days}.",
+    undo: "Undo"
+  },
+
+  dialog: {
+    title: "Update for {name}",
+    lastUpdate: "Last update: {date}",
+    sentToday: "Sent today",
+    message: "Message to {contact}",
+    followUp: "Follow-up message to {contact}",
+    hint: "Check the details are still true before you send.",
+    empty: "Write a message before you mark it as sent.",
+    send: "Mark as sent",
+    cancel: "Cancel",
+    demo: "Demo: no email is sent."
+  }
+};
+
+// The client shown in the client view. Name, size and contact come from its
+// entry in PROJECTS, and its last update is the newest entry in `updates`.
+const CLIENT = {
+  projectId: "alder-pine",
+  launchOffset: 24,
+  stages: [
+    { name: "Kickoff", state: "done", offset: -18 },
+    { name: "Content", state: "done", offset: -10 },
+    { name: "Property system connected", state: "done", offset: -6 },
+    { name: "Design", state: "current" },
+    { name: "Review", state: "upcoming" },
+    { name: "Launch", state: "upcoming" }
+  ],
+  needs: [
+    {
+      id: "photos",
+      title: "Your 10 favorite cabin photos",
+      due: 2,
+      why: "The homepage is built around them. Without your picks, we'd be guessing which cabins guests should see first."
+    },
+    {
+      id: "policy",
+      title: "Final wording for your cancellation policy",
+      due: 4,
+      why: "Guests read it right before they pay, so it has to match what you actually enforce."
+    },
+    {
+      id: "domain",
+      title: "Who manages your domain name",
+      due: 6,
+      why: "We need them to point your web address at the new site on launch day. Finding out now avoids a scramble."
+    }
+  ],
+  // Newest first.
+  updates: [
+    {
+      offset: -1,
+      title: "Homepage layout is done",
+      body: "The homepage layout is finished, using stand-in photos for now. We've started on the cabin page, and you'll see both together so you're not judging half a design."
+    },
+    {
+      offset: -4,
+      title: "No change since our last note",
+      noChange: true,
+      body: "Nothing new to show today. We're trying two versions of the cabin page and neither is ready to share yet. You're still on schedule, and there's nothing you need to do."
+    },
+    {
+      offset: -6,
+      title: "Your property system is connected",
+      body: "All 14 cabins are pulling live rates and open dates into the test site. We checked three dates against your calendar and they all matched. Design starts tomorrow."
+    },
+    {
+      offset: -10,
+      title: "We have all your content",
+      body: "Descriptions, amenities and house rules are in for all 14 cabins. Two were missing bed counts, and you've already sent those. Next we connect your property system."
+    },
+    {
+      offset: -14,
+      title: "Content is more than halfway",
+      body: "9 of your 14 cabins have everything we need. We'll draft descriptions for the other 5 from your old listings and send them to you to check."
+    },
+    {
+      offset: -18,
+      title: "Kickoff recap",
+      body: "Thanks for the time today. We agreed on all 14 cabins, online booking from day one, and a launch before your busy season."
+    }
+  ]
+};
+
+// Every project in the team view. `days` is workdays since the last update.
+// {last} and {next} in a draft become long dates: the last update, and
+// 3 workdays after today.
+const PROJECTS = [
+  {
+    id: "marrowbrook",
+    name: "Marrowbrook Lodges",
+    size: "9 lodges",
+    contact: "Walt",
+    stage: "Property system connected",
+    days: 6,
+    situation: "Waiting on their property system's support team. Nothing has moved.",
+    draft: `Hi Walt,
+
+Nothing has changed since I wrote on {last}, and I didn't want you to have to ask. We're still waiting for your property system's support team to switch on the connection to your new site. I've asked them again today.
+
+Your launch date hasn't moved, and there's nothing you need to do. I'll write again on {next}, whether or not they've replied.
+
+Maeve`
+  },
+  {
+    id: "windlebay",
+    name: "Windlebay Beach Homes",
+    size: "31 homes",
+    contact: "Bettina",
+    stage: "Review",
+    days: 5,
+    situation: "7 of their 11 review changes are done. Nobody has told them.",
+    draft: `Hi Bettina,
+
+Thanks for your notes, they were easy to work from. 7 of the 11 changes are done, including the new pool photos and the pet fee showing on every home.
+
+We're working on the last 4 now. I'll send you a fresh link to look over on {next}.
+
+Maeve`
+  },
+  {
+    id: "skerrybank",
+    name: "Skerrybank Condos",
+    size: "22 condos",
+    contact: "Desmond",
+    stage: "Content",
+    days: 4,
+    situation: "Photos are in for 16 of 22 condos. We haven't said we got them.",
+    draft: `Hi Desmond,
+
+Your photos came through, thank you. That's 16 of 22 condos ready to go.
+
+We're still missing units 4, 9, 11, 15, 18 and 20. Phone photos are fine to start with, and we can swap them later. I'll check in on {next} either way.
+
+Maeve`
+  },
+  {
+    id: "tidewick",
+    name: "Tidewick Cottages",
+    size: "12 cottages",
+    contact: "Imogen",
+    stage: "Design",
+    days: 3,
+    situation: "Homepage design is ready to show.",
+    draft: `Hi Imogen,
+
+Your homepage design is ready to look at. We opened with the harbor view from Cottage 3, because it shows guests where they'll be waking up.
+
+Tell me what feels right and what doesn't. Rough notes are fine. If we haven't talked by {next}, I'll check in.
+
+Maeve`
+  },
+  {
+    id: "juniper-fold",
+    name: "Juniper Fold Cabins",
+    size: "18 cabins",
+    contact: "Vikram",
+    stage: "Launch",
+    days: 2,
+    situation: "3 of 5 launch checks are done.",
+    draft: `Hi Vikram,
+
+3 of the 5 launch checks are done. We made a test booking on Cabin 12, and the price, cleaning fee and confirmation email were all right.
+
+That leaves the phone version and the cancellation email. I'll write on {next} to tell you how they went.
+
+Maeve`
+  },
+  {
+    id: "alder-pine",
+    name: "Alder & Pine Stays",
+    size: "14 cabins",
+    contact: "Nell",
+    stage: "Design",
+    // No `days`: read from the newest entry in CLIENT.updates.
+    situation: "Cabin page design is in progress.",
+    draft: `Hi Nell,
+
+The cabin page has a layout we like. Photos come first, then the price and open dates, so guests don't have to hunt for either.
+
+We're checking it next to the homepage now. I'll write again on {next}.
+
+Maeve`
+  },
+  {
+    id: "hollowmere",
+    name: "Hollowmere Lake Homes",
+    size: "6 homes",
+    contact: "Paula",
+    stage: "Kickoff",
+    days: 1,
+    situation: "Kickoff call is done. Content list is with them.",
+    draft: `Hi Paula,
+
+It was good to talk through the plan. You have the list of what we need for your 6 homes, and photos matter most.
+
+Start with whichever home books best and send things as you have them. I'll check in on {next}.
+
+Maeve`
+  },
+  {
+    id: "bramblecote",
+    name: "Bramblecote Farm Stays",
+    size: "8 stays",
+    contact: "Corinne",
+    stage: "Content",
+    days: 0,
+    situation: "Descriptions are approved.",
+    draft: `Hi Corinne,
+
+Thanks for approving the descriptions so quickly. We're loading them in for all 8 stays now.
+
+Next we connect your property system, and you don't need to do anything for that. I'll write on {next} to tell you how it went.
+
+Maeve`
+  }
+];
