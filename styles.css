@@ -125,7 +125,20 @@ h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-r
   gap: 8px;
   min-height: 56px;
 }
-.brand { font-weight: 700; letter-spacing: -0.01em; }
+.brand {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand-mark { display: block; width: 22px; height: 22px; flex: none; }
+
+/* The lantern logo. Its amber glass is the one use of amber that does not
+   mean someone is waiting. */
+.lantern { display: block; width: 100%; height: 100%; }
+.lantern-line { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.lantern-solid { fill: var(--text); }
+.lantern-unlit { fill: var(--card); }
+.lantern-light { fill: var(--accent); }
 .nav-list { display: flex; gap: 4px; }
 .nav-list a {
   display: inline-flex;
@@ -203,12 +216,15 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .view-client .intro { gap: 8px; }
 
 .eyebrow {
-  display: flex; flex-wrap: wrap; gap: 0 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px;
   color: var(--text-2);
   font-size: var(--size-1);
   font-weight: 600;
 }
 .eyebrow-name { color: var(--text); }
+/* The client's own logo, in the main color only. */
+.client-mark { display: block; width: 18px; height: 18px; margin-right: -4px; color: var(--main); }
+.client-mark svg { display: block; width: 100%; height: 100%; }
 
 /* The next update date is the second strongest thing on the page. */
 .next-update {
@@ -283,12 +299,22 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 /* Status message after Mark as sent */
 #team-notice:empty { display: none; }
 .notice {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-  justify-content: space-between;
-  padding: 8px 8px 8px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 8px 8px 8px 12px;
   background: var(--card);
   border: 1px solid var(--divider);
   border-radius: var(--radius-small);
+}
+
+.notice-text { flex: 1 1 16rem; }
+.notice-lantern { width: 24px; height: 24px; flex: none; }
+
+/* The lantern moment: after Mark as sent, the glass goes from unlit to lit
+   once. Only opacity animates. Reduced motion shows it already lit. */
+.notice-lantern.is-lighting .lantern-light { animation: lantern-light 360ms ease-out both; }
+@keyframes lantern-light {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* One compact row per client */
@@ -504,7 +530,7 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
 @media (min-width: 600px) {
   .wrap { padding: 0 24px; }
   .row {
-    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
     padding: 14px var(--pad) 12px;
   }
 }
@@ -535,7 +561,7 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
 
   /* Team rows: status and action always in the same columns */
   .row {
-    grid-template-columns: 5rem minmax(0, 1fr) 7.5rem 8.5rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 7rem 7rem;
     grid-template-areas:
       "days name status action"
       "days situation status action"
@@ -549,7 +575,7 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
 
 @media (min-width: 1024px) {
   .row {
-    grid-template-columns: 5rem minmax(0, 1fr) 11rem 7.5rem 8.5rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 9rem 7.5rem 8.5rem;
     grid-template-areas:
       "days name stage status action"
       "days situation stage status action";

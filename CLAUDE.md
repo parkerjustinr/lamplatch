@@ -21,12 +21,23 @@ It should feel like calm software someone uses every day.
 - `data.js` holds every name and every piece of copy: the product name
   (`PRODUCT_NAME`, used in the header, page titles and footer), the lead
   (`LEAD`), all interface text (`COPY`), the client view's stages, requests
-  and updates (`CLIENT`), and every team project with its draft update (`PROJECTS`, `template`).
+  and updates (`CLIENT`, including its logo, `CLIENT.mark`), and every team
+  project with its draft update (`PROJECTS`, `template`).
 - Don't put copy in `app.js` or `index.html`. The only exception is the
   `<noscript>` message and the static fallback title and meta description.
 - All names and data are fictional. Never use real company names or logos,
   anywhere, including comments, commits and docs.
 - No em dashes anywhere.
+
+## Logos
+
+- Lamplatch: a small lantern (`LANTERN` in `app.js`) beside the name in the
+  header. Dark outline (`--text`), amber glass (`--accent`). `favicon.svg` is
+  the same lantern.
+- Alder & Pine Stays: a one-color tree mark in `--main`, beside the client
+  name at the top of the client view only.
+- Logos are original, flat (no gradients or shadows) and `aria-hidden`,
+  because the name is always beside them. No lanterns on the team rows.
 
 ## Date rules
 
@@ -61,6 +72,8 @@ session, then by name. Projects sent this session go last, in the order sent.
 ## What amber means
 
 Amber (`--accent`, `--accent-tint`) means one thing only: someone is waiting.
+The one exception is the lantern's glass, in the logo, the favicon and the
+Mark as sent message.
 
 - Overdue rows: the whole row has the `--accent-tint` background, and the
   status is solid amber (`--accent`) with `--text` on it. Hover and pressed
@@ -71,7 +84,7 @@ Amber (`--accent`, `--accent-tint`) means one thing only: someone is waiting.
 - In forced-colors mode backgrounds are dropped, so overdue rows get a heavy
   left edge and a thicker status outline. The word "Overdue" is always there.
 - Never use amber as text color, and never use it for decoration, links,
-  focus, borders on other elements, or anything else.
+  focus, borders on other elements, or anything else, apart from the lantern.
 
 Everything interactive uses the main color (`--main`, `--main-tint`).
 
@@ -81,7 +94,12 @@ Everything interactive uses the main color (`--main`, `--main-tint`).
   kept on the project, so closing (Cancel, Escape, outside click) loses nothing.
 - An empty message shows an error and keeps the dialog open.
 - Mark as sent sets the last update to today, re-sorts, updates the h1 and
-  shows a `role="status"` message with Undo. Undo restores everything.
+  shows a `role="status"` message with the lantern and Undo. Undo restores
+  everything.
+- The h1 counts every client who is Update due or Overdue
+  (`COPY.team.headline`): "4 clients need an update. 2 are overdue.",
+  "1 client needs an update. It's overdue.", "2 clients need an update." or
+  "Nobody is waiting to hear from you."
 - For Alder & Pine Stays, the sent message is added to the top of the client
   view's updates, which moves its next update date.
 - Nothing is ever sent anywhere.
@@ -100,7 +118,9 @@ Everything interactive uses the main color (`--main`, `--main-tint`).
 - The two views have different layouts on purpose. The client view is a page
   you read: where the project is and when the next update comes, first. The
   team view is a list you work through: one compact row per client.
-- Team rows: the day count is the largest thing in each row. Status and
+- Team rows: the day count is the largest thing in each row. Its label reads
+  "working days since update". From 768px the label fits on two lines without
+  making rows taller; on phones it may take three. Status and
   "Write update" sit in the same columns on every row. "Write update" is
   plain text, since the whole row is the button. Overdue rows have an amber
   tint background and solid amber status. Update due rows stay white with a
@@ -123,7 +143,10 @@ Everything interactive uses the main color (`--main`, `--main-tint`).
 
 ## Motion
 
-Tier 2: one effect, with a full and a reduced version. Nothing else moves.
+Tier 2: two effects, each with a full and a reduced version. Nothing else
+moves.
+
+### Row move
 
 - Full: after Mark as sent, the sent row moves to its new place in the team
   list in 320ms (`showMove()` in `app.js`, `MOVE_MS`). Rows that shift
@@ -132,5 +155,14 @@ Tier 2: one effect, with a full and a reduced version. Nothing else moves.
   briefly highlighted with the main tint, fading out over 1.6s. Only
   `opacity` animates (`.is-highlighted` in `styles.css`).
 - `?motion=full` forces the full version even with reduced motion on.
+
+### Lantern
+- Full: after Mark as sent, the lantern in the message lights once: its
+  amber glass fades in over 360ms (`.is-lighting` in `styles.css`). Only
+  `opacity` animates.
+- Reduced: the lantern is shown already lit. Nothing moves.
+- `?motion=full` forces the full version, as for the row move.
+
+### Both
 - Animate only `transform` and `opacity`. Keep any effect under 400ms, and
   never add decorative motion.

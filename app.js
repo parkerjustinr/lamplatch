@@ -82,6 +82,25 @@
     upcoming: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#FFFFFF" stroke="#7A8A86" stroke-width="2"/></svg>',
     check: '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9.5" fill="#14565B"/><path d="M6 10.5l2.6 2.6L14 7.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
+  // The product logo: a lantern with amber glass. The glass has an unlit
+  // layer and a lit layer, so the lantern can light up after Mark as sent.
+  // Colors come from styles.css (.lantern-*).
+  const LANTERN = '<svg class="lantern" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<circle class="lantern-line" cx="12" cy="3.25" r="1.5"/>' +
+    '<path class="lantern-solid" d="M10.25 4.75h3.5L15.5 7h-7z"/>' +
+    '<rect class="lantern-unlit" x="7.75" y="7" width="8.5" height="11" rx="1.5"/>' +
+    '<rect class="lantern-light" x="7.75" y="7" width="8.5" height="11" rx="1.5"/>' +
+    '<rect class="lantern-line" x="7.75" y="7" width="8.5" height="11" rx="1.5"/>' +
+    '<rect class="lantern-solid" x="7" y="18" width="10" height="2.5" rx="0.75"/>' +
+    '</svg>';
+
+  // Logos are decoration next to a name, so screen readers skip them.
+  function mark(svg, className) {
+    const span = h("span", { class: className, "aria-hidden": "true" });
+    span.innerHTML = svg;
+    return span;
+  }
+
   function icon(name, className) {
     const span = h("span", { class: className, "aria-hidden": "true" });
     span.innerHTML = ICONS[name];
@@ -95,6 +114,7 @@
     const C = COPY.client;
 
     $("client-eyebrow").replaceChildren(
+      mark(CLIENT.mark, "client-mark"),
       h("span", { class: "eyebrow-name" }, p.name),
       h("span", null, p.size)
     );
@@ -248,8 +268,16 @@
 
   // The status message above the list. The role="status" container stays in
   // the page so screen readers announce what is put inside it.
+  // After Mark as sent the message carries the lantern. It lights once
+  // (full motion) or shows already lit (reduced motion).
   function showNotice(text, withUndo) {
-    const notice = h("div", { class: "notice" }, h("p", null, text));
+    const notice = h("div", { class: "notice" });
+    if (withUndo) {
+      const lantern = mark(LANTERN, "notice-lantern");
+      if (!reduceMotion()) lantern.classList.add("is-lighting");
+      notice.append(lantern);
+    }
+    notice.append(h("p", { class: "notice-text" }, text));
     if (withUndo) {
       notice.append(h("button", { type: "button", class: "button secondary", onclick: undoSend }, COPY.team.undo));
     }
@@ -531,6 +559,7 @@
 
   function renderShell() {
     document.querySelectorAll("[data-product-name]").forEach(el => { el.textContent = PRODUCT_NAME; });
+    $("brand-mark").innerHTML = LANTERN;
     $("concept-banner").textContent = COPY.banner;
     $("footer-text").textContent = COPY.footer;
     $("skip-link").textContent = COPY.skipLink;
