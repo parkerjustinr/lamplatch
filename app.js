@@ -100,6 +100,15 @@
     '<rect class="lantern-solid" x="7" y="18" width="10" height="2.5" rx="0.75"/>' +
     '</svg>';
 
+  // The same lantern beside each row's status, with a small flame inside the
+  // glass. styles.css shows one state per status: On track lit, Update due
+  // a flame only, Overdue a grey outline. The status word is always beside
+  // it, so screen readers skip it.
+  const ROW_LANTERN = LANTERN.replace('class="lantern"', 'class="lantern row-lantern-svg"')
+    .replace('<rect class="lantern-light"',
+      '<path class="lantern-flame" d="M12 9.6c1.5 1.7 2.4 3.1 2.4 4.5a2.4 2.4 0 0 1-4.8 0c0-1.4.9-2.8 2.4-4.5z"/>' +
+      '<rect class="lantern-light"');
+
   // Logos are decoration next to a name, so screen readers skip them.
   function mark(svg, className) {
     const span = h("span", { class: className, "aria-hidden": "true" });
@@ -250,7 +259,8 @@
     });
   }
 
-  function renderTeam() {
+  // `litId`: the row that was just sent, whose lantern lights up.
+  function renderTeam(litId) {
     const T = COPY.team;
     const projects = sortedProjects();
     const statuses = projects.map(p => statusFor(daysSince(p)).key);
@@ -278,10 +288,19 @@
             h("span", { class: "row-stage-label" }, T.stage),
             h("span", { class: "row-stage-name" }, p.stage)),
           h("span", { class: "row-status" },
+            rowLantern(p.id === litId),
             h("span", { class: "status status-" + status.key }, status.label)),
           h("span", { class: "row-action" }, T.write))
       );
     }));
+  }
+
+  // Lights once when its row was just sent, unless motion is reduced, in
+  // which case it simply shows lit.
+  function rowLantern(lighting) {
+    const lantern = mark(ROW_LANTERN, "row-lantern");
+    if (lighting && !reduceMotion()) lantern.classList.add("is-lighting");
+    return lantern;
   }
 
   const ordinal = n => {
@@ -407,7 +426,7 @@
     state.undo = before;
 
     renderClient();
-    renderTeam();
+    renderTeam(p.id);
 
     const position = sortedProjects().indexOf(p) + 1;
     const hasClientView = p.id === CLIENT.projectId;

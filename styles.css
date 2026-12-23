@@ -397,7 +397,26 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .row-stage-label::after { content: ": "; }
 .row-stage-name { color: var(--text); }
 
-.row-status { grid-area: status; justify-self: start; align-self: center; margin-top: 6px; }
+.row-status {
+  grid-area: status; justify-self: start; align-self: center; margin-top: 6px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* The lantern beside each status. The word is what counts; the lantern
+   echoes it. On track: lit glass. Update due: a small flame in empty glass.
+   Overdue: a grey outline only. Its amber glass and flame are the one use
+   of amber on a row that is not about waiting. */
+.row-lantern { display: block; flex: none; width: 26px; height: 26px; }
+.row-lantern .lantern-unlit { fill: none; }
+.row-lantern .lantern-flame { fill: var(--accent); opacity: 0; }
+.row-lantern .lantern-light { opacity: 0; }
+.is-due .row-lantern .lantern-flame { opacity: 1; }
+.is-ok .row-lantern .lantern-light { opacity: 1; }
+.is-overdue .row-lantern .lantern-line { stroke: var(--control); }
+.is-overdue .row-lantern .lantern-solid { fill: var(--control); }
+/* Lights once after Mark as sent, in 360ms. Reduced motion: no class, so
+   it changes at once. */
+.row-lantern.is-lighting .lantern-light { animation: lantern-light 360ms ease-out both; }
 .status {
   display: inline-block;
   padding: 1px 10px;
@@ -552,6 +571,18 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
   .dialog-actions { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 
+/* The narrowest phones: the status and its lantern start under the day
+   count, so they fit on one line next to "Write update". */
+@media (max-width: 389px) {
+  .row {
+    grid-template-areas:
+      "days name name"
+      "days situation situation"
+      "days stage stage"
+      "status status action";
+  }
+}
+
 /* =========================================================
    Wider screens
    ========================================================= */
@@ -597,12 +628,12 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
 
   /* Team rows: status and action always in the same columns */
   .row {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 7rem 7rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 8rem 6.5rem;
     grid-template-areas:
       "days name status action"
       "days situation status action"
       "days stage status action";
-    column-gap: 16px;
+    column-gap: 12px;
     padding: 12px var(--pad);
   }
   .row-days { align-self: center; }
@@ -611,7 +642,8 @@ textarea[aria-invalid="true"] { border: 2px solid var(--error); }
 
 @media (min-width: 1024px) {
   .row {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 9rem 7.5rem 8.5rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 8.5rem 8rem 8.5rem;
+    column-gap: 16px;
     grid-template-areas:
       "days name stage status action"
       "days situation stage status action";
