@@ -90,7 +90,37 @@ Everything interactive uses the main color (`--main`, `--main-tint`).
 - Text contrast at least 4.5:1, controls 3:1.
 - Check 360, 393, 768, 1280 and 1440px wide for sideways scroll.
 
+## Layout and type
+
+- The two views have different layouts on purpose. The client view is a page
+  you read: where the project is and when the next update comes, first. The
+  team view is a list you work through: one compact row per client.
+- Team rows: the day count is the largest thing in each row. Status and
+  "Write update" sit in the same columns on every row. Overdue rows get an
+  amber bar and solid amber status. Update due rows get the amber tint only.
+  On track rows recede (muted day count and situation) but stay readable.
+- Client view: stages run across from 768px and down on phones. From 1024px,
+  updates take the main column and "What we need from you" sits beside them.
+  On phones, what we need comes before the updates (that is also DOM order).
+- Five type sizes only, as `--size-1` to `--size-5` (14, 16, 20, 28, 36px).
+  Body is 16px. Message text is capped at `--measure` (65ch).
+- Interaction shades: `--main-hover` and `--main-press`. Errors use `--error`.
+- The dialog grows its textarea to fit the draft. Under 640px it fills the
+  screen, and `visualViewport` keeps its buttons above the on-screen keyboard.
+- Check 360, 393, 768, 1280 and 1440px. At 1280x720 the team h1 and at
+  least four rows are visible. At 393x852 the team h1 and both overdue rows
+  are visible, and the client h1, next update date and current stage are too.
+
 ## Motion
 
-Currently none. There are no transitions or animations. If any are added,
-keep them functional, short, and off under `prefers-reduced-motion: reduce`.
+Tier 2: one effect, with a full and a reduced version. Nothing else moves.
+
+- Full: after Mark as sent, the sent row moves to its new place in the team
+  list in 320ms (`showMove()` in `app.js`, `MOVE_MS`). Rows that shift
+  move with it. Only `transform` animates.
+- Reduced (`prefers-reduced-motion: reduce`): no movement. The sent row is
+  briefly highlighted with the main tint, fading out over 1.6s. Only
+  `opacity` animates (`.is-highlighted` in `styles.css`).
+- `?motion=full` forces the full version even with reduced motion on.
+- Animate only `transform` and `opacity`. Keep any effect under 400ms, and
+  never add decorative motion.

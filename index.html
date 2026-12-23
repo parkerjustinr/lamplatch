@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Launch tracker</title>
   <meta name="description" content="A launch tracker for vacation rental websites. Clients see where their project stands, and the team sees who is waiting to hear back.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@
 
   <main id="main" class="wrap" tabindex="-1">
 
-    <section id="view-client" class="view" aria-labelledby="client-title" hidden>
+    <section id="view-client" class="view view-client" aria-labelledby="client-title" hidden>
       <div class="intro">
         <p class="eyebrow" id="client-eyebrow"></p>
         <h1 id="client-title" tabindex="-1"></h1>
@@ -52,7 +52,7 @@
       </section>
 
       <div class="columns">
-        <section class="card" aria-labelledby="needs-title">
+        <section class="card needs-card" aria-labelledby="needs-title">
           <div class="card-head">
             <h2 class="card-title" id="needs-title"></h2>
             <p class="needs-count" id="needs-count" aria-live="polite"></p>
@@ -60,14 +60,14 @@
           <ol class="needs" id="needs"></ol>
         </section>
 
-        <section class="card" aria-labelledby="updates-title">
+        <section class="card updates-card" aria-labelledby="updates-title">
           <h2 class="card-title" id="updates-title"></h2>
           <ol class="updates" id="updates"></ol>
         </section>
       </div>
     </section>
 
-    <section id="view-team" class="view" aria-labelledby="team-title" hidden>
+    <section id="view-team" class="view view-team" aria-labelledby="team-title" hidden>
       <div class="intro">
         <h1 id="team-title" tabindex="-1"></h1>
         <p class="intro-line" id="team-rule"></p>
@@ -75,7 +75,7 @@
 
       <div id="team-notice" role="status"></div>
 
-      <section class="card" aria-labelledby="team-list-title">
+      <section class="card list-card" aria-labelledby="team-list-title">
         <h2 class="sr-only" id="team-list-title"></h2>
         <ol class="rows" id="team-rows"></ol>
       </section>
@@ -92,18 +92,20 @@
   </footer>
 
   <dialog id="update-dialog" aria-labelledby="dialog-title">
-    <form class="dialog-body" id="dialog-form" novalidate>
-      <h2 id="dialog-title"></h2>
-      <p class="dialog-meta" id="dialog-last"></p>
-      <p class="dialog-situation" id="dialog-situation"></p>
-      <div class="dialog-sent" id="dialog-sent" hidden>
-        <h3 id="dialog-sent-title"></h3>
-        <p class="message-text" id="dialog-sent-text"></p>
+    <form class="dialog-form" id="dialog-form" novalidate>
+      <div class="dialog-scroll">
+        <h2 id="dialog-title"></h2>
+        <p class="dialog-meta" id="dialog-last"></p>
+        <p class="dialog-situation" id="dialog-situation"></p>
+        <div class="dialog-sent" id="dialog-sent" hidden>
+          <h3 id="dialog-sent-title"></h3>
+          <p class="message-text" id="dialog-sent-text"></p>
+        </div>
+        <label class="field-label" for="dialog-message" id="dialog-label"></label>
+        <p class="hint" id="dialog-hint"></p>
+        <textarea id="dialog-message" rows="12" spellcheck="true"></textarea>
+        <p class="error" id="dialog-error" hidden></p>
       </div>
-      <label class="field-label" for="dialog-message" id="dialog-label"></label>
-      <p class="hint" id="dialog-hint"></p>
-      <textarea id="dialog-message" rows="12" spellcheck="true"></textarea>
-      <p class="error" id="dialog-error" hidden></p>
       <div class="dialog-actions">
         <button type="submit" class="button primary" id="dialog-send"></button>
         <button type="button" class="button secondary" id="dialog-cancel"></button>

@@ -1,6 +1,10 @@
-/* Look and feel. Amber (--accent) means one thing only: someone is waiting. */
+/*
+  Look and feel. Calm daily software: flat cards, thin dividers, very little
+  color. Amber (--accent) means one thing only: someone is waiting.
+*/
 
 :root {
+  /* Palette */
   --page: #F6F8F7;
   --card: #FFFFFF;
   --text: #14211F;
@@ -8,18 +12,27 @@
   --divider: #DCE3E1;
   --control: #7A8A86;
   --main: #14565B;
-  --main-hover: #0E4246;
   --main-tint: #E3EEED;
   --accent: #F2A93B;
   --accent-tint: #FDF0D9;
+  /* Interaction shades of --main, and the error color */
+  --main-hover: #0E4246;
+  --main-press: #0A3337;
   --error: #A1261B;
 
+  /* Type: five sizes, one typeface */
   --font: "Hanken Grotesk", system-ui, sans-serif;
+  --size-1: 0.875rem;  /* 14px: labels, meta, tags */
+  --size-2: 1rem;      /* 16px: body */
+  --size-3: 1.25rem;   /* 20px: next update line, dialog heading */
+  --size-4: 1.75rem;   /* 28px: day counts, h1 on phones */
+  --size-5: 2.25rem;   /* 36px: h1 on wider screens */
+
   --radius: 12px;
   --radius-small: 8px;
-  --gap: 24px;
   --pad: 20px;
   --target: 44px;
+  --measure: 65ch;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -31,7 +44,7 @@ body {
   background: var(--page);
   color: var(--text);
   font-family: var(--font);
-  font-size: 1rem;
+  font-size: var(--size-2);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
@@ -40,14 +53,17 @@ body {
 h1, h2, h3, p, ol, ul { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 
-h1 { font-size: 1.75rem; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
-h2 { font-size: 1.125rem; line-height: 1.35; font-weight: 650; }
-h3 { font-size: 1rem; line-height: 1.4; font-weight: 600; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { font-size: var(--size-4); line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: var(--size-2); line-height: 1.4; font-weight: 700; }
+h3 { font-size: var(--size-2); line-height: 1.4; font-weight: 650; }
+p { text-wrap: pretty; }
 
 a { color: var(--main); }
 
 [hidden] { display: none !important; }
 
+/* Focus: one ring everywhere, in the main color */
 :focus-visible {
   outline: 3px solid var(--main);
   outline-offset: 2px;
@@ -70,7 +86,7 @@ h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-r
   padding: 0 16px;
 }
 
-/* Skip link */
+/* ---------- Skip link ---------- */
 .skip-link {
   position: absolute;
   left: 8px; top: -100px;
@@ -80,19 +96,20 @@ h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-r
   padding: 0 16px;
   background: var(--main);
   color: #FFFFFF;
-  font-weight: 600;
+  font-weight: 650;
   border-radius: var(--radius-small);
   text-decoration: none;
 }
 .skip-link:focus { top: 8px; }
 
-/* Header */
+/* ---------- Header ---------- */
 .concept {
-  padding: 6px 16px;
+  /* Lines up with the page content below it */
+  padding: 4px max(16px, calc((100% - 1072px) / 2));
   background: var(--main-tint);
   color: var(--text);
-  font-size: 0.8125rem;
-  text-align: center;
+  font-size: var(--size-1);
+  line-height: 1.4;
 }
 
 .bar {
@@ -103,14 +120,10 @@ h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-r
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 60px;
+  gap: 8px;
+  min-height: 56px;
 }
-.brand {
-  font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: -0.01em;
-}
+.brand { font-weight: 700; letter-spacing: -0.01em; }
 .nav-list { display: flex; gap: 4px; }
 .nav-list a {
   display: inline-flex;
@@ -119,11 +132,12 @@ h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-r
   padding: 0 12px;
   border-radius: var(--radius-small);
   color: var(--text-2);
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
 }
-.nav-list a:hover { color: var(--main); text-decoration: underline; text-underline-offset: 3px; }
+.nav-list a:hover { color: var(--main); background: var(--page); }
+.nav-list a:active { background: var(--main-tint); }
 .nav-list a[aria-current="page"] {
   background: var(--main-tint);
   color: var(--main);
@@ -137,105 +151,31 @@ h1:focus-visible { outline: 3px solid var(--main); outline-offset: 4px; border-r
   border-radius: var(--radius);
 }
 
-/* Layout */
-main.wrap { padding-top: 32px; padding-bottom: 48px; }
-.view { display: grid; gap: var(--gap); }
+/* ---------- Shared layout ---------- */
+main.wrap { padding-top: 24px; padding-bottom: 48px; }
+.view { display: grid; gap: 24px; }
 
-.intro { display: grid; gap: 8px; max-width: 46rem; }
-.eyebrow {
-  display: flex; flex-wrap: wrap; gap: 4px 12px;
-  color: var(--text-2);
-  font-weight: 500;
-}
-.eyebrow-name { color: var(--text); font-weight: 600; }
-.next-update {
-  margin-top: 4px;
-  font-size: 1.25rem;
-  line-height: 1.4;
-}
-.next-update strong { font-weight: 650; color: var(--main); }
-.intro-line { color: var(--text-2); }
-
-.columns { display: grid; gap: var(--gap); align-items: start; }
-
-/* Cards: rounded, flat, rows divided by thin lines */
 .card {
   background: var(--card);
   border: 1px solid var(--divider);
   border-radius: var(--radius);
   overflow: hidden;
 }
-.card-title { padding: 16px var(--pad); }
+.card-title { padding: 14px var(--pad); }
 .card-head {
   display: flex; flex-wrap: wrap; align-items: baseline;
   justify-content: space-between;
   gap: 4px 16px;
-  padding: 16px var(--pad);
+  padding: 14px var(--pad);
 }
 .card-head .card-title { padding: 0; }
 
-/* Stages */
-.stages { border-top: 1px solid var(--divider); }
-.stage {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 2px 12px;
-  align-items: start;
-  padding: 12px var(--pad);
-}
-.stage + .stage { border-top: 1px solid var(--divider); }
-.stage-mark { grid-row: span 2; width: 24px; height: 24px; margin-top: 1px; }
-.stage-mark svg { display: block; width: 24px; height: 24px; }
-.stage-name { font-weight: 600; }
-.stage-state { color: var(--text-2); font-size: 0.9375rem; }
-.stage[aria-current="step"] { background: var(--main-tint); }
-.stage[aria-current="step"] .stage-state { color: var(--main); font-weight: 600; }
+.intro { display: grid; gap: 6px; }
+.intro-line { color: var(--text-2); max-width: var(--measure); }
 
-/* What we need from you */
-.needs-count {
-  color: var(--text-2);
-  font-weight: 600;
-}
-.needs-count.is-done { color: var(--text); font-weight: 500; }
-.needs { border-top: 1px solid var(--divider); }
-.needs:empty { display: none; }
-.need {
-  display: grid;
-  gap: 8px;
-  padding: 16px var(--pad);
-}
-.need + .need { border-top: 1px solid var(--divider); }
-.need-due { color: var(--text-2); font-size: 0.9375rem; }
-.need-why { color: var(--text); }
-.need-why-label { display: block; color: var(--text-2); font-size: 0.8125rem; font-weight: 600; }
-.need-sent {
-  display: flex; align-items: flex-start; gap: 8px;
-  color: var(--text);
-}
-.need-sent svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
-.need-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.message-text { white-space: pre-line; max-width: var(--measure); }
 
-/* Updates */
-.updates { border-top: 1px solid var(--divider); }
-.update { display: grid; gap: 6px; padding: 16px var(--pad); }
-.update + .update { border-top: 1px solid var(--divider); }
-.update-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
-  color: var(--text-2);
-  font-size: 0.9375rem;
-}
-.tag {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--main-tint);
-  color: var(--main);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.message-text { white-space: pre-line; }
-
-/* Buttons */
+/* ---------- Buttons ---------- */
 .button {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: var(--target);
@@ -243,110 +183,279 @@ main.wrap { padding-top: 32px; padding-bottom: 48px; }
   border-radius: var(--radius-small);
   border: 1px solid transparent;
   font: inherit;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
 }
 .button.primary { background: var(--main); color: #FFFFFF; }
 .button.primary:hover { background: var(--main-hover); }
+.button.primary:active { background: var(--main-press); }
 .button.secondary { background: var(--card); color: var(--main); border-color: var(--control); }
 .button.secondary:hover { background: var(--main-tint); }
+.button.secondary:active { background: var(--main-tint); border-color: var(--main); }
 
-/* Team list */
+/* =========================================================
+   Client view: a page you read
+   ========================================================= */
+
+.view-client { gap: 20px; }
+.view-client .intro { gap: 8px; }
+
+.eyebrow {
+  display: flex; flex-wrap: wrap; gap: 0 10px;
+  color: var(--text-2);
+  font-size: var(--size-1);
+  font-weight: 650;
+}
+.eyebrow-name { color: var(--text); }
+
+/* The next update date is the second strongest thing on the page. */
+.next-update {
+  font-size: var(--size-3);
+  line-height: 1.4;
+  max-width: 44rem;
+}
+.next-update strong { font-weight: 700; color: var(--main); white-space: nowrap; }
+
+/* Stages: down on phones, across on wider screens */
+.stages { border-top: 1px solid var(--divider); }
+.stage {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  padding: 10px var(--pad);
+}
+.stage + .stage { border-top: 1px solid var(--divider); }
+.stage-mark { grid-row: span 2; width: 24px; height: 24px; }
+.stage-mark svg { display: block; width: 24px; height: 24px; }
+.stage-name { font-weight: 650; }
+.stage-state { color: var(--text-2); font-size: var(--size-1); }
+.stage[aria-current="step"] { background: var(--main-tint); }
+.stage[aria-current="step"] .stage-state { color: var(--main); font-weight: 700; }
+
+/* What we need from you */
+.needs-count { color: var(--text-2); font-size: var(--size-1); font-weight: 650; }
+.needs-count.is-done {
+  display: flex; align-items: flex-start; gap: 8px;
+  flex-basis: 100%;
+  color: var(--text);
+  font-size: var(--size-2);
+  font-weight: 500;
+}
+.needs-done-mark { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.needs-done-mark svg, .need-sent svg { display: block; width: 20px; height: 20px; }
+
+.needs { border-top: 1px solid var(--divider); }
+.need { display: grid; gap: 6px; padding: 16px var(--pad); }
+.need + .need { border-top: 1px solid var(--divider); }
+.need-due { color: var(--text-2); font-size: var(--size-1); font-weight: 650; }
+.need-why { max-width: var(--measure); }
+.need-why-label { display: block; color: var(--text-2); font-size: var(--size-1); }
+.need-actions { margin-top: 6px; }
+
+/* Marked as sent: the request steps back, the note says what happens next. */
+.need.is-sent { background: var(--page); }
+.need.is-sent h3 { color: var(--text-2); font-weight: 600; }
+.need-sent { display: flex; align-items: flex-start; gap: 8px; }
+.need-sent svg { flex: none; margin-top: 2px; }
+.need.is-sent .need-actions { margin-top: 2px; }
+
+/* Updates */
+.updates { border-top: 1px solid var(--divider); }
+.update { display: grid; gap: 4px; padding: 18px var(--pad); }
+.update + .update { border-top: 1px solid var(--divider); }
+.update-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px;
+  color: var(--text-2);
+  font-size: var(--size-1);
+}
+.update-meta time { color: var(--text); font-weight: 650; }
+.update h3 { max-width: var(--measure); }
+.tag {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--main-tint);
+  color: var(--main);
+  font-size: var(--size-1);
+  font-weight: 650;
+}
+
+/* =========================================================
+   Team view: a list you work through
+   ========================================================= */
+
+.view-team { gap: 16px; }
+.view-team .intro { gap: 4px; }
+
+/* Status message after Mark as sent */
 #team-notice:empty { display: none; }
 .notice {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
   justify-content: space-between;
-  padding: 12px 12px 12px var(--pad);
+  padding: 8px 8px 8px 16px;
   background: var(--card);
   border: 1px solid var(--divider);
   border-left: 4px solid var(--main);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
 }
 
+/* One compact row per client */
+.row-item {
+  position: relative;
+  background: var(--card);
+}
+.row-item + .row-item { border-top: 1px solid var(--divider); }
+
 .row {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 12px 16px;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "days name name"
+    "days situation situation"
+    "days stage stage"
+    "days status action";
+  gap: 2px 12px;
   align-items: start;
   width: 100%;
   min-height: var(--target);
-  padding: 16px;
+  padding: 14px 16px 12px;
   border: 0;
-  background: var(--card);
+  background: transparent;
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.rows > li + li { border-top: 1px solid var(--divider); }
 .row:hover { background: var(--page); }
-.row:hover .row-action { text-decoration: underline; text-underline-offset: 3px; }
+.row:active { background: var(--main-tint); }
 .row:focus-visible { outline-offset: -3px; }
 
-.row-days { display: grid; justify-items: center; text-align: center; gap: 2px; }
+/* The day count is the largest thing in each row. */
+.row-days { grid-area: days; display: grid; align-content: start; }
 .days-num {
-  font-size: 2rem;
+  font-size: var(--size-4);
   line-height: 1;
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums lining-nums;
 }
-.days-label { color: var(--text-2); font-size: 0.75rem; line-height: 1.25; }
+.days-label { margin-top: 4px; color: var(--text-2); font-size: var(--size-1); line-height: 1.25; }
 
-.row-main { display: grid; gap: 2px; min-width: 0; }
-.row-name { font-weight: 650; font-size: 1.0625rem; }
-.row-meta { color: var(--text-2); font-size: 0.9375rem; }
-.row-situation { margin-top: 4px; }
+.row-name { grid-area: name; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.row-client { font-weight: 700; }
+.row-meta { color: var(--text-2); font-size: var(--size-1); }
+.row-situation { grid-area: situation; max-width: var(--measure); }
 
-.row-side {
-  grid-column: 2;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-}
-.row-stage { display: grid; flex-basis: 100%; font-size: 0.9375rem; }
-.row-stage-label { color: var(--text-2); font-size: 0.75rem; }
-.row-action { color: var(--main); font-weight: 600; margin-left: auto; }
+.row-stage { grid-area: stage; margin-top: 2px; font-size: var(--size-1); color: var(--text-2); }
+.row-stage-label::after { content: ": "; }
+.row-stage-name { color: var(--text); }
 
+.row-status { grid-area: status; justify-self: start; align-self: center; margin-top: 6px; }
 .status {
   display: inline-block;
-  padding: 3px 10px;
+  padding: 1px 10px;
   border-radius: 999px;
   border: 1px solid var(--divider);
   color: var(--text-2);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--size-1);
+  font-weight: 650;
   white-space: nowrap;
 }
-.status-overdue { background: var(--accent); border-color: var(--accent); color: var(--text); }
-.status-due { background: var(--accent-tint); border-color: var(--accent); color: var(--text); }
 
-/* Dialog */
+.row-action {
+  grid-area: action;
+  justify-self: end;
+  align-self: center;
+  display: inline-flex; align-items: center;
+  min-height: 32px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  color: var(--main);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.row:hover .row-action { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Overdue: stands out. Amber bar and solid amber status. */
+.row-item.is-overdue { box-shadow: inset 4px 0 0 var(--accent); }
+.is-overdue .status { background: var(--accent); border-color: var(--accent); color: var(--text); }
+
+/* Update due: the amber tint only. */
+.is-due .status { background: var(--accent-tint); border-color: var(--accent); color: var(--text); }
+
+/* Waiting rows put the next action forward. */
+.is-overdue .row-action, .is-due .row-action { background: var(--main-tint); }
+
+/* On track: recedes but stays readable. No amber. */
+.is-ok .days-num { color: var(--text-2); font-weight: 600; }
+.is-ok .row-client { font-weight: 650; }
+.is-ok .row-situation { color: var(--text-2); }
+.is-ok .row-action { font-weight: 650; }
+
+/* Motion: the sent row moves to its place (full), or is highlighted (reduced). */
+.row-item.is-moving { z-index: 2; }
+.row-item::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--main-tint);
+  opacity: 0;
+  pointer-events: none;
+}
+.row-item.is-highlighted::before { animation: row-highlight 1600ms ease-out; }
+@keyframes row-highlight {
+  0%, 40% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Dialog ---------- */
 dialog {
-  width: min(640px, calc(100vw - 24px));
-  max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - 24px);
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   padding: 0;
   border: 1px solid var(--divider);
   border-radius: var(--radius);
   background: var(--card);
   color: var(--text);
+  overflow: hidden;
 }
+dialog[open] { display: flex; }
 dialog::backdrop { background: rgba(20, 33, 31, 0.45); }
-.dialog-body { display: grid; gap: 8px; padding: var(--pad); }
-.dialog-meta { color: var(--text-2); }
-.dialog-situation { margin-bottom: 8px; }
+
+.dialog-form {
+  display: flex; flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+.dialog-scroll {
+  display: flex; flex-direction: column; gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--pad) var(--pad) 16px;
+}
+.dialog-scroll h2 { font-size: var(--size-3); line-height: 1.3; }
+.dialog-meta { color: var(--text-2); font-size: var(--size-1); }
 .dialog-sent {
   display: grid; gap: 4px;
-  margin-bottom: 8px;
+  margin-top: 6px;
   padding: 12px 16px;
   background: var(--main-tint);
   border-radius: var(--radius-small);
 }
-.dialog-sent h3 { font-size: 0.9375rem; color: var(--main); }
-.field-label { font-weight: 600; margin-top: 4px; }
-.hint { color: var(--text-2); font-size: 0.9375rem; }
+.dialog-sent h3 { font-size: var(--size-1); color: var(--main); }
+.field-label { margin-top: 10px; font-weight: 700; }
+.hint { color: var(--text-2); font-size: var(--size-1); }
 textarea {
+  display: block;
+  flex: 1 1 auto;
   width: 100%;
   min-height: 12em;
-  padding: 12px;
+  margin-top: 4px;
+  padding: 12px 14px;
   border: 1px solid var(--control);
   border-radius: var(--radius-small);
   background: var(--card);
@@ -355,61 +464,141 @@ textarea {
   line-height: 1.5;
   resize: vertical;
 }
+textarea:hover { border-color: var(--text-2); }
+textarea:focus-visible { outline-offset: 0; border-color: var(--main); }
 textarea[aria-invalid="true"] { border: 2px solid var(--error); }
-.error { color: var(--error); font-weight: 600; }
+.error { color: var(--error); font-weight: 650; }
+
 .dialog-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-  margin-top: 8px;
+  flex: none;
+  padding: 12px var(--pad);
+  border-top: 1px solid var(--divider);
+  background: var(--card);
 }
-.dialog-demo { color: var(--text-2); font-size: 0.9375rem; }
+.dialog-demo { color: var(--text-2); font-size: var(--size-1); }
 
-/* Footer */
+/* ---------- Footer ---------- */
 .site-footer {
   border-top: 1px solid var(--divider);
-  padding: 24px 0 40px;
+  padding: 20px 0 32px;
   color: var(--text-2);
-  font-size: 0.9375rem;
+  font-size: var(--size-1);
 }
-.site-footer .wrap { display: grid; gap: 4px; }
-.footer-name { color: var(--text); font-weight: 650; }
+.site-footer .wrap { display: grid; gap: 2px; }
+.footer-name { color: var(--text); font-weight: 700; }
 
-/* Wider screens */
+/* =========================================================
+   Phones: the dialog fills the screen and keeps its buttons
+   above the on-screen keyboard.
+   ========================================================= */
+@media (max-width: 640px) {
+  dialog {
+    position: fixed;
+    inset: var(--vv-top, 0px) 0 auto 0;
+    width: 100%;
+    max-width: 100%;
+    height: var(--vv-height, 100dvh);
+    max-height: var(--vv-height, 100dvh);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .dialog-form { height: 100%; }
+  .dialog-actions { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
+/* =========================================================
+   Wider screens
+   ========================================================= */
 @media (min-width: 600px) {
   .wrap { padding: 0 24px; }
-  .row { grid-template-columns: 88px minmax(0, 1fr); padding: 16px var(--pad); }
-  .row-stage { flex-basis: auto; width: 13rem; }
+  .row {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    padding: 14px var(--pad) 12px;
+  }
 }
 
 @media (min-width: 768px) {
-  h1 { font-size: 2rem; }
-  main.wrap { padding-top: 40px; }
+  h1 { font-size: var(--size-5); }
+  main.wrap { padding-top: 32px; }
 
+  /* Stages run across, joined by a track */
   .stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .stage { grid-template-columns: 1fr; gap: 6px; padding: 16px; align-content: start; }
-  .stage-mark { grid-row: auto; }
-  .stage + .stage { border-top: 0; border-left: 1px solid var(--divider); }
+  .stage {
+    position: relative;
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+    padding: 16px 12px 16px 16px;
+    align-content: start;
+  }
+  .stage + .stage { border-top: 0; }
+  .stage-mark { grid-row: auto; position: relative; z-index: 1; margin-bottom: 8px; }
+  .stage:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 27px; left: 44px; right: 0;
+    height: 2px;
+    background: var(--divider);
+  }
+  .stage.is-done::after { background: var(--main); }
 
-  .need { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
-  .need > * { grid-column: 1; }
-  .need > .need-actions { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin-top: 0; }
+  /* Team rows: status and action always in the same columns */
+  .row {
+    grid-template-columns: 5rem minmax(0, 1fr) 7.5rem 8.5rem;
+    grid-template-areas:
+      "days name status action"
+      "days situation status action"
+      "days stage status action";
+    column-gap: 16px;
+    padding: 12px var(--pad);
+  }
+  .row-days { align-self: center; }
+  .row-status, .row-action { margin-top: 0; align-self: center; }
 }
 
 @media (min-width: 1024px) {
-  .columns { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .need { grid-template-columns: 1fr; }
-  .need > .need-actions { grid-column: 1; grid-row: auto; margin-top: 4px; }
-
   .row {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-columns: 5rem minmax(0, 1fr) 11rem 7.5rem 8.5rem;
+    grid-template-areas:
+      "days name stage status action"
+      "days situation stage status action";
     align-items: center;
   }
-  .row-side { grid-column: 3; flex-wrap: nowrap; gap: 24px; }
-  .row-stage { width: 11rem; }
-  .row-status { width: 7.5rem; }
-  .row-action { margin-left: 0; }
+  .row-name { align-self: end; }
+  .row-situation { align-self: start; }
+  .row-stage { display: grid; margin-top: 0; }
+  .row-stage-label::after { content: none; }
+
+  /* Updates in the main column, what we need beside them. */
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 24px;
+    align-items: start;
+  }
+  .updates-card { grid-column: 1; grid-row: 1; }
+  .needs-card { grid-column: 2; grid-row: 1; }
+
+  .update {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    column-gap: 24px;
+    padding: 20px var(--pad);
+  }
+  .update > * { grid-column: 2; }
+  .update-meta {
+    grid-column: 1; grid-row: 1 / span 3;
+    flex-direction: column; align-items: flex-start;
+    align-self: start;
+  }
+}
+
+@media (max-width: 1023px) {
+  .columns { display: grid; gap: 20px; }
 }
 
 @media (forced-colors: active) {
   .status, .tag, .notice { border: 1px solid CanvasText; }
   .stage[aria-current="step"] { outline: 2px solid CanvasText; outline-offset: -2px; }
+  .row-item.is-overdue { border-left: 4px solid CanvasText; }
 }

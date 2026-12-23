@@ -110,7 +110,7 @@
     $("stages-title").textContent = C.stagesTitle;
     $("stages").replaceChildren(...CLIENT.stages.map(stage => {
       const date = stage.state === "done" ? fromAnchor(stage.offset) : null;
-      return h("li", { class: "stage", "aria-current": stage.state === "current" ? "step" : null },
+      return h("li", { class: "stage is-" + stage.state, "aria-current": stage.state === "current" ? "step" : null },
         icon(stage.state, "stage-mark"),
         h("span", { class: "stage-name" }, stage.name),
         h("span", { class: "stage-state" },
@@ -129,7 +129,7 @@
 
     const left = state.needs.filter(n => !n.sent).length;
     const count = $("needs-count");
-    if (left === 0) count.textContent = C.needsNone;
+    if (left === 0) count.replaceChildren(icon("check", "needs-done-mark"), C.needsNone);
     else if (left === state.needs.length) count.textContent = C.needsAll(left);
     else count.textContent = C.needsLeft(left);
     count.classList.toggle("is-done", left === 0);
@@ -216,23 +216,22 @@
     $("team-rows").replaceChildren(...projects.map(p => {
       const days = daysSince(p);
       const status = statusFor(days);
-      return h("li", null,
+      // One compact row per client. Status always sits in the same column.
+      return h("li", { class: "row-item is-" + status.key, "data-project": p.id },
         h("button", { type: "button", class: "row", "data-project": p.id, onclick: () => openDialog(p.id) },
           h("span", { class: "row-days" },
             h("span", { class: "days-num", "aria-hidden": days === 0 ? "true" : null }, String(days)),
             h("span", { class: "days-label" }, T.days(days))),
-          h("span", { class: "row-main" },
-            h("span", { class: "row-name" }, p.name),
-            h("span", { class: "row-meta" }, p.size + ", " + p.contact),
-            h("span", { class: "row-situation" }, p.situation)),
-          h("span", { class: "row-side" },
-            h("span", { class: "row-stage" },
-              h("span", { class: "row-stage-label" }, T.stage),
-              h("span", null, p.stage)),
-            h("span", { class: "row-status" },
-              h("span", { class: "status status-" + status.key }, status.label)),
-            h("span", { class: "row-action" }, T.write))
-        )
+          h("span", { class: "row-name" },
+            h("span", { class: "row-client" }, p.name),
+            h("span", { class: "row-meta" }, p.size + ", " + p.contact)),
+          h("span", { class: "row-situation" }, p.situation),
+          h("span", { class: "row-stage" },
+            h("span", { class: "row-stage-label" }, T.stage),
+            h("span", { class: "row-stage-name" }, p.stage)),
+          h("span", { class: "row-status" },
+            h("span", { class: "status status-" + status.key }, status.label)),
+          h("span", { class: "row-action" }, T.write))
       );
     }));
   }
@@ -259,9 +258,66 @@
     $("team-notice").replaceChildren(notice);
   }
 
+  // ---------- Motion ----------
+  // One effect only: after Mark as sent, the row moves to its new place.
+  // Reduced motion skips the move and briefly highlights the row instead.
+  // ?motion=full forces the full version. Only transform and opacity animate.
+
+  const MOTION_FULL = new URLSearchParams(window.location.search).get("motion") === "full";
+  const MOVE_MS = 320;
+  const reduceMotion = () =>
+    !MOTION_FULL && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Each row's offset from the top of the list, so content above the list
+  // (such as the status message) does not count as movement.
+  function rowOffsets() {
+    const list = $("team-rows");
+    const top = list.getBoundingClientRect().top;
+    const offsets = new Map();
+    list.querySelectorAll(".row-item").forEach(item => {
+      offsets.set(item.dataset.project, item.getBoundingClientRect().top - top);
+    });
+    return offsets;
+  }
+
+  function showMove(before, movedId) {
+    const items = [...$("team-rows").querySelectorAll(".row-item")];
+    const moved = items.find(item => item.dataset.project === movedId);
+    if (!moved) return;
+
+    if (reduceMotion()) {
+      moved.classList.add("is-highlighted");
+      moved.addEventListener("animationend", () => moved.classList.remove("is-highlighted"), { once: true });
+      return;
+    }
+
+    const after = rowOffsets();
+    const shifted = [];
+    for (const item of items) {
+      const dy = before.get(item.dataset.project) - after.get(item.dataset.project);
+      if (!dy) continue;
+      item.style.transition = "none";
+      item.style.transform = `translateY(${dy}px)`;
+      shifted.push(item);
+    }
+    moved.classList.add("is-moving");
+    // Two frames: one to apply the start position, one to let it go.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const item of shifted) {
+        item.style.transition = `transform ${MOVE_MS}ms cubic-bezier(0.2, 0, 0, 1)`;
+        item.style.transform = "";
+      }
+    }));
+    window.setTimeout(() => {
+      for (const item of shifted) item.style.transition = "";
+      moved.classList.remove("is-moving");
+    }, MOVE_MS + 50);
+  }
+
   // ---------- Mark as sent and undo ----------
 
   function markSent(p, text) {
+    const offsets = rowOffsets();
     // Everything Undo needs to put back.
     const before = {
       id: p.id,
@@ -298,6 +354,7 @@
     showNotice(fillText(COPY.team.sentNotice, {
       contact: p.contact, name: p.name, position: ordinal(position)
     }), true);
+    showMove(offsets, p.id);
 
     // Next job: the top row if it still needs an update, otherwise the h1.
     const top = sortedProjects()[0];
@@ -378,14 +435,37 @@
     showError(false);
 
     dialog.showModal();
-    dialog.scrollTop = 0;
+    fitDialogToViewport();
+    fitField();
+    dialog.querySelector(".dialog-scroll").scrollTop = 0;
     field.focus();
     field.setSelectionRange(0, 0);
     field.scrollTop = 0;
   }
 
+  // The message box grows with the draft, so the whole message is in view.
+  function fitField() {
+    field.style.height = "auto";
+    field.style.height = field.scrollHeight + 2 + "px";
+  }
+
+  // On phones the dialog fills the visible screen. When the on-screen
+  // keyboard opens, it shrinks to the space above it, so the buttons stay
+  // reachable.
+  function fitDialogToViewport() {
+    const vv = window.visualViewport;
+    if (!vv || !dialog.open) return;
+    dialog.style.setProperty("--vv-height", vv.height + "px");
+    dialog.style.setProperty("--vv-top", vv.offsetTop + "px");
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitDialogToViewport);
+    window.visualViewport.addEventListener("scroll", fitDialogToViewport);
+  }
+
   // Closing never loses edits: every keystroke is kept on the project.
   field.addEventListener("input", () => {
+    fitField();
     if (!dialogProject) return;
     dialogProject.draft = field.value;
     if (field.value.trim()) showError(false);
@@ -396,6 +476,7 @@
     const text = field.value.trim();
     if (!text) {
       showError(true);
+      $("dialog-error").scrollIntoView({ block: "nearest" });
       field.focus();
       return;
     }
