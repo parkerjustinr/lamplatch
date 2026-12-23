@@ -32,7 +32,7 @@ Add `?today=YYYY-MM-DD` to the address, for example
 so this shows how weekends and holidays are handled. The footer says which day
 is being shown.
 
-Add `motion=full` (for example `?motion=full#team`) to see the row move after
+Add `motion=full` (for example `?motion=full#team`) to see the row move and the lantern light after
 Mark as sent even when the system asks for reduced motion.
 
 ## Files

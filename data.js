@@ -42,18 +42,20 @@ const COPY = {
   },
 
   team: {
+    // Counts every client who is Update due or Overdue.
     headline(overdue, due) {
-      if (overdue === 1) return "1 client is waiting to hear from you.";
-      if (overdue > 1) return overdue + " clients are waiting to hear from you.";
-      if (due === 1) return "1 client is due an update.";
-      if (due > 1) return due + " clients are due an update.";
-      return "Nobody is waiting to hear from you.";
+      const total = overdue + due;
+      if (total === 0) return "Nobody is waiting to hear from you.";
+      const need = total === 1 ? "1 client needs an update." : total + " clients need an update.";
+      if (overdue === 0) return need;
+      if (total === 1) return need + " It's overdue.";
+      return need + " " + overdue + (overdue === 1 ? " is" : " are") + " overdue.";
     },
     rule: "Longest wait first. An update is due after 3 working days and overdue at 5, even when nothing has changed.",
     listLabel: "Clients, longest wait first",
     days(n) {
       if (n === 0) return "Updated today";
-      return n === 1 ? "day since update" : "days since update";
+      return n === 1 ? "working day since update" : "working days since update";
     },
     stage: "Stage",
     status: { overdue: "Overdue", due: "Update due", ok: "On track" },
@@ -81,6 +83,8 @@ const COPY = {
 // entry in PROJECTS, and its last update is the newest entry in `updates`.
 const CLIENT = {
   projectId: "alder-pine",
+  // The client's logo: a one-color tree mark, drawn in currentColor.
+  mark: '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.5l4.6 5.6h-2.3l3.8 4.6h-2.4l4 5H2.3l4-5H3.9l3.8-4.6H5.4z"/><rect fill="currentColor" x="8.9" y="16.4" width="2.2" height="2.8" rx="0.4"/></svg>',
   launchOffset: 24,
   stages: [
     { name: "Kickoff", state: "done", offset: -18 },
@@ -130,7 +134,7 @@ const CLIENT = {
     },
     {
       offset: -10,
-      title: "We have all your content",
+      title: "We have all your cabin details",
       body: "Descriptions, amenities and house rules are in for all 14 cabins. Two were missing bed counts, and you've already sent those. Next we connect your property system."
     },
     {
