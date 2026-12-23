@@ -1,19 +1,31 @@
 # Lamplatch
 
 A launch tracker for a fictional studio that builds vacation rental websites.
-The client view shows one client their stage, their next update date and what
-the studio needs from them. The team view lists every client by how long they
-have waited for an update.
+The team view lists every client by how long they have waited for an update.
+The client view shows one client their stage, their updates and what the
+studio needs from them.
 
 Concept by Justin Parker. All names and data are fictional.
 
 ## Two views
 
-- **Client view** (`#client`, the default): what one client sees. Their stage,
-  the date of their next update, what the studio needs from them, and every
-  update so far.
-- **Team view** (`#team`): every client, longest wait first, so a quiet client
-  is caught before they have to ask.
+- **Team view** (`#team`, the default): every client, longest wait first, so
+  a quiet client is caught before they have to ask.
+- **Client view** (`#client`): what Alder & Pine Stays sees. Their stage,
+  their updates and what the studio needs from them.
+
+## The main path
+
+1. The team view opens with Alder & Pine Stays at the top: 6 working days,
+   Overdue.
+2. Open it, edit the draft if you like, and mark it as sent.
+3. Press "See what Nell sees". Before, the client page says when the last
+   update was. After, it says when the next one is, and shows the new update
+   exactly as sent, with a first look at the homepage.
+4. Back in the team view, Undo puts both views back as they were.
+
+Amber means someone is waiting. The only other amber is in the lantern's
+glass and flame, and in the First look picture.
 
 State lives in memory. Switching views keeps it, and a refresh resets the demo.
 Nothing is ever sent anywhere.
